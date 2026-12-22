@@ -3,7 +3,8 @@ rem Builds dist\hatch\hatch.exe (folder build, no console) with PyInstaller.
 rem A folder build is flagged far less often by antivirus than a one-file exe.
 rem Messages are in English on purpose: cmd.exe often garbles Arabic in .bat files.
 setlocal
-cd /d "%~dp0"
+rem Runs from the repository root (this file lives in packaging\).
+cd /d "%~dp0.."
 chcp 65001 >nul
 set "PYTHONIOENCODING=utf-8"
 set "PYTHONDONTWRITEBYTECODE=1"
@@ -50,7 +51,7 @@ if errorlevel 1 (
 
 echo.
 echo [3/4] Icon (always regenerated, so an old hatch.ico is never reused)...
-%PY% make_icon.py
+%PY% src\make_icon.py
 if errorlevel 1 goto :fail
 
 echo.
@@ -59,14 +60,14 @@ rem An old hatch.exe still running in the tray blocks the new build and keeps
 rem showing the old window (only one copy may run), so close it first.
 taskkill /IM hatch.exe /F >nul 2>nul && echo Closed the running hatch.exe so the new version can replace it.
 %PY% -m PyInstaller --noconfirm --clean --onedir --noconsole ^
-    --name hatch --version-file version_info.txt --icon hatch.ico --add-data "hatch.ico;." --add-data "webui;webui" ^
+    --name hatch --version-file packaging\version_info.txt --icon src\hatch.ico --add-data "src\hatch.ico;." --add-data "src\webui;webui" ^
     --hidden-import pystray._win32 ^
     --hidden-import webview.platforms.edgechromium --hidden-import clr ^
     --collect-all webview ^
     --collect-all av ^
     --hidden-import keyring.backends.Windows ^
     --collect-submodules meross_iot ^
-    main.py
+    src\main.py
 if errorlevel 1 goto :fail
 if not exist dist\hatch\hatch.exe goto :fail
 
@@ -77,7 +78,7 @@ ie4uinit.exe -show >nul 2>nul
 echo.
 echo ============================================
 echo  Done: %CD%\dist\hatch\hatch.exe
-echo  Installer: makensis /INPUTCHARSET UTF8 installer.nsi  (NSIS 3)
+echo  Installer: makensis /INPUTCHARSET UTF8 packaging\installer.nsi  (NSIS 3)
 echo ============================================
 pause
 exit /b 0

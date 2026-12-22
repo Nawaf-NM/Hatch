@@ -27,24 +27,24 @@ jobs:
         run: python -m pytest -q -p no:cacheprovider tests
 
       - name: Icon
-        run: python make_icon.py
+        run: python src/make_icon.py
 
       - name: Build app folder
         run: >
           python -m PyInstaller --noconfirm --clean --onedir --noconsole --name hatch
-          --version-file version_info.txt --icon hatch.ico
-          --add-data "hatch.ico;." --add-data "webui;webui"
+          --version-file packaging/version_info.txt --icon src/hatch.ico
+          --add-data "src/hatch.ico;." --add-data "src/webui;webui"
           --hidden-import pystray._win32 --hidden-import webview.platforms.edgechromium
           --hidden-import clr --collect-all webview --collect-all av
           --hidden-import keyring.backends.Windows --collect-submodules meross_iot
-          main.py
+          src/main.py
 
       - name: Build installer
         shell: pwsh
         run: |
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; }
-          & $nsis /V2 /INPUTCHARSET UTF8 installer.nsi
+          & $nsis /V2 /INPUTCHARSET UTF8 packaging/installer.nsi
 
       - uses: actions/upload-artifact@v4
         with:

@@ -326,7 +326,7 @@ def test_real_decoder_reads_video_file(tmp_path):
 
 
 def test_refused_port_tries_known_onvif_ports(onvif_port, monkeypatch):
-    """Tapo على 2020: إذا المنفذ المحفوظ مرفوض، يجرب المنافذ المعروفة ويرجع المنفذ اللي اشتغل."""
+    """الكاميرا على 2020: إذا المنفذ المحفوظ مرفوض، يجرب المنافذ المعروفة ويرجع المنفذ اللي اشتغل."""
     import socket
     s = socket.socket(); s.bind(("127.0.0.1", 0)); closed = s.getsockname()[1]; s.close()
     monkeypatch.setattr(camera, "ONVIF_PORTS", [closed + 0, onvif_port])

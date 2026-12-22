@@ -43,7 +43,7 @@ DEFAULTS = {
     # الإصدار 2.5 (كاميرا وحدة): تُقرأ مرة وحدة لتعبئة "cameras"
     "camera_enabled": True,       # كاميرا المراقبة: صورة ثابتة، وبث مباشر بالضغط عليها
     "camera_host": "",                # IP الكاميرا، أو رابط rtsp:// كامل (فاضي = بدون كاميرا)
-    "camera_port": 2020,          # منفذ ONVIF (Tapo 2020). إذا رُفض يجرب المنافذ المعروفة
+    "camera_port": 2020,          # منفذ ONVIF. إذا رُفض يجرب المنافذ المعروفة
     "camera_quality": "sub",      # sub = بث خفيف، main = أعلى جودة          # لكل وضع: [عرض، ارتفاع، x، y]
 }
 FORBIDDEN = {"email", "password", "login", "camera_user", "camera_password"}

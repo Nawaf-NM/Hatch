@@ -8,7 +8,6 @@
  "text": {
   "({} ث)": "({} s)",
   "+ إضافة كاميرا": "+ Add camera",
-  "Tapo: سوّ «حساب الكاميرا» من تطبيق Tapo (إعدادات الكاميرا › الإعدادات المتقدمة › حساب الكاميرا)، واكتبه هنا. هو غير حساب تطبيق Tapo.": "Tapo: create a “Camera Account” in the Tapo app (camera settings › Advanced Settings › Camera Account) and enter it here. It is not your Tapo app account.",
   "{} ({} ث)...": "{} ({} s)...",
   "{} (تحديث فوق {})": "{} (update over {})",
   "{} · من {}": "{} · from {}",
@@ -140,7 +139,6 @@
   "الملف: {}": "File: {}",
   "المنفذ {} مستخدم من برنامج آخر. البرنامج سيعمل بدون أوامر سطر الأوامر.": "Port {} is used by another program. The program will run without command-line commands.",
   "المنفذ مستخدم من برنامج آخر أو النسخة الشغالة لم ترد": "The port is used by another program or the running copy didn't answer",
-  "المنفذ: Tapo 2020، وإذا كان غلط يجرب البرنامج المنافذ المعروفة بنفسه. تقدر تكتب رابط rtsp:// كامل بدل الـ IP.": "Port: Tapo uses 2020; if it's wrong, the program tries the known ports itself. You can enter a full rtsp:// link instead of the IP.",
   "النص": "half",
   "الواجهة": "window",
   "انتهى": "Done",
@@ -482,6 +480,8 @@
   "تنبيهات الغياب": "Away alerts",
   "مرات ما تحرك الباب": "Times the door didn't move",
   "تنبيهات الفتح الطويل": "Open-too-long alerts",
-  "ما لقيت جهاز قراج من Meross في حسابك": "No Meross garage door opener found in your account"
+  "ما لقيت جهاز قراج من Meross في حسابك": "No Meross garage door opener found in your account",
+  "يشتغل مع كاميرات المراقبة اللي تدعم ONVIF أو تعطي رابط RTSP، وهذا أغلب الكاميرات. اكتب الـ IP بس، والبرنامج يعرف رابط البث بنفسه. إذا كان المنفذ غلط يجرب المنافذ المعروفة، وتقدر تكتب رابط rtsp:// كامل بدل الـ IP.": "Works with security cameras that support ONVIF or provide an RTSP link, which covers most cameras. Just enter the IP and the program finds the stream address itself. If the port is wrong it tries the common ports, and you can enter a full rtsp:// link instead of the IP.",
+  "اسم المستخدم وكلمة المرور: حساب الكاميرا نفسها (من تطبيق الكاميرا أو صفحة إعداداتها). بعض الكاميرات تطلب تسوي حساب خاص للكاميرا غير حساب التطبيق.": "Username and password: the camera's own account (from the camera's app or its settings page). Some cameras ask you to create a separate camera account, different from your app account."
  }
 }

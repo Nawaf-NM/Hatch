@@ -15,7 +15,7 @@ from core import clock_text
 from settings import app_dir
 
 MAX_CAMERAS = 8
-DEFAULT_PORT = 2020          # Tapo
+DEFAULT_PORT = 2020          # منفذ ONVIF شائع، وإذا رُفض نجرب المنافذ المعروفة
 QUALITIES = ("sub", "main")
 LIVE_LIMIT = 180             # البث المباشر يرجع صورة ثابتة بعد 3 دقائق
 STILL_MAX_AGE = 60           # إظهار النافذة: صورة جديدة إذا القديمة أقدم من دقيقة

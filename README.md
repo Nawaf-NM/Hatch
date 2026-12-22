@@ -22,7 +22,7 @@ an activity log with camera snapshots and statistics, and an away mode. The inte
 - Movement check: if a command reached the device but the sensor saw no movement, Hatch warns you (and does not resend).
 - Open-too-long alert, away mode and a startup summary.
 - Activity log with icons, filters, search, a camera snapshot for every operation, statistics and CSV export.
-- Up to 8 ONVIF / RTSP cameras: live view, zoom, recording, and an automatic short clip.
+- Works with most security cameras (ONVIF or RTSP), up to 8: live view, zoom, recording, and an automatic short clip.
 - Arabic and English.
 
 ## Installation
@@ -68,8 +68,9 @@ an activity log with camera snapshots and statistics, and an away mode. The inte
 - **Zoom:** the mouse wheel zooms towards the pointer (up to ×8), and dragging pans. Every camera has its own zoom.
 - **Up to 8 cameras:** Settings → Cameras → "+ Add camera". Each camera has an on / off switch, a name, an IP, a port, a quality and its own sign-in.
 - **A still image by default.** Click the image for live video, and click again to go back. It returns to a still image by itself after 3 minutes or when Hatch is hidden.
-- **Address:** type the camera IP (for example 192.168.1.50). The default ONVIF port is 2020 (Tapo); if it is wrong, Hatch tries the common ports and saves the one that works. A full `rtsp://` link also works.
-- **Tapo:** the username and password are the "Camera Account" from the Tapo app (camera settings → Advanced settings → Camera Account), not your Tapo app account.
+- **Supported cameras:** any security camera that supports **ONVIF** or provides an **RTSP** link, which covers most IP cameras on the market. Hatch is not tied to a particular brand.
+- **Address:** type the camera IP (for example 192.168.1.50). Hatch finds the stream address through ONVIF; if the port is wrong, it tries the common ports and saves the one that works. A full `rtsp://` link also works.
+- **Username and password:** the camera's own account, from the camera's app or its settings page. Some cameras ask you to create a separate camera account, different from your app account.
 - **Recording:** saved to `Videos\Hatch`. With "10-second video when the door is opened from outside the program", a short clip is recorded automatically and can be played from the log.
 - Hatch finds the stream address through ONVIF. Connections stay on your home network, and frames are served locally on 127.0.0.1.
 
@@ -109,16 +110,24 @@ Everything is stored in `%APPDATA%\Hatch\`:
 ```
 py -m pip install -r requirements.txt
 py -m pytest -q tests                        # mock Meross device, nothing is sent to a door
-py main.py                                   # run without building
-build.bat                                    # builds dist\hatch\hatch.exe
-makensis /INPUTCHARSET UTF8 installer.nsi    # builds hatch-setup.exe (needs NSIS)
+py src\main.py                               # run without building
+packaging\build.bat                          # builds dist\hatch\hatch.exe
+makensis /INPUTCHARSET UTF8 packaging\installer.nsi   # builds hatch-setup.exe (needs NSIS)
 ```
 - GitHub Actions (`.github/workflows/build.yml`) runs the tests and builds the installer on Windows. Pushing a tag such as `v1.0` publishes the installer to Releases.
-- The version number lives in `updater.py`, `installer.nsi` and `version_info.txt`.
+- The version number lives in `src/updater.py`, `packaging/installer.nsi` and `packaging/version_info.txt`.
 - Requires `meross_iot==0.4.10.4` exactly.
+
+## Project layout
+```
+src/          the program (Python modules and the web UI in src/webui)
+tests/        tests with a mock Meross device
+packaging/    build script, installer script and version info
+docs/         screenshots
+```
 
 ## Changelog
 See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
-[MIT](LICENSE). Hatch is not affiliated with or endorsed by Meross. "Meross" and "Tapo" are trademarks of their respective owners.
+[MIT](LICENSE). Hatch is not affiliated with or endorsed by Meross. "Meross" is a trademark of its owner.

@@ -934,7 +934,7 @@ def test_camera_off_when_hidden_at_start(monkeypatch):
 def test_camera_saves_working_port(monkeypatch, garage_home):
     a, _ = make_cam_app(monkeypatch, lambda c: ("rtsp://resolved", 8000) if c["port"] != 8000 else "rtsp://resolved")
     try:
-        assert a.settings["cameras"][0]["port"] == 2020          # الافتراضي لـ Tapo
+        assert a.settings["cameras"][0]["port"] == 2020          # المنفذ الافتراضي
         assert pump_until(a, lambda: a.settings["cameras"][0]["port"] == 8000)
         saved = json.loads((garage_home / "settings.json").read_text(encoding="utf-8"))
         assert saved["cameras"][0]["port"] == 8000
@@ -1389,7 +1389,7 @@ def test_js_toggles_match_form_toggles():
     import os
     import re
     import forms
-    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "webui", "app.js"),
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "webui", "app.js"),
               encoding="utf-8").read()
     block = re.search(r"const TOGGLES = \[([^\]]*)\]", js).group(1)
     assert re.findall(r'"(\w+)"', block) == forms.TOGGLES

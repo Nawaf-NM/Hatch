@@ -1,5 +1,5 @@
 ; مثبّت «Hatch» (NSIS 3). يُبنى بعد dist\hatch.exe:
-;   makensis installer.nsi        ->  hatch-setup.exe
+;   makensis /INPUTCHARSET UTF8 packaging\installer.nsi  ->  hatch-setup.exe
 ; البرنامج مبني كمجلد (dist\hatch): hatch.exe + _internal
 ; - التثبيت للمستخدم الحالي (بدون صلاحيات مدير)، والمسار الافتراضي C:\Hatch
 ; - إذا فيه نسخة قديمة باسم Garage Door (C:\Garage) تنشال بعد التثبيت، والإعدادات تنتقل وحدها
@@ -18,7 +18,7 @@ Unicode true
 !define OLDREG "Software\Garage"          ; النسخة القديمة (Garage Door)
 
 Name "${APP}"
-OutFile "hatch-setup.exe"
+OutFile "..\hatch-setup.exe"           ; المسارات من مجلد packaging
 InstallDir "C:\Hatch"
 InstallDirRegKey HKCU "Software\Hatch" "InstallDir"
 RequestExecutionLevel user
@@ -33,8 +33,8 @@ VIAddVersionKey /LANG=0 "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=0 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=0 "LegalCopyright" " "
 
-!define MUI_ICON "hatch.ico"
-!define MUI_UNICON "hatch.ico"
+!define MUI_ICON "..\src\hatch.ico"
+!define MUI_UNICON "..\src\hatch.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "تثبيت ${APP} ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "يثبّت Hatch، برنامج التحكم بباب القراج.$\r$\n$\r$\nإذا البرنامج مثبت من قبل (حتى باسمه القديم Garage Door)، يتحدث وتبقى إعداداتك وكاميراتك وتسجيل الدخول كما هي.$\r$\n$\r$\nاضغط «التالي» للمتابعة."
@@ -85,8 +85,8 @@ Section "البرنامج" SecMain
   SetOutPath "$INSTDIR"
   SetOverwrite on
   RMDir /r "$INSTDIR\_internal"         ; ملفات الإصدار السابق
-  File "dist\hatch\${EXE}"
-  File /r "dist\hatch\_internal"
+  File "..\dist\hatch\${EXE}"
+  File /r "..\dist\hatch\_internal"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   Delete "$SMPROGRAMS\باب القراج.lnk"   ; اختصارات الإصدارات السابقة
   Delete "$DESKTOP\باب القراج.lnk"

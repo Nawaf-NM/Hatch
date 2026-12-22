@@ -37,7 +37,7 @@ class CameraError(Exception):
         self.timeout = timeout     # ما فيه رد أبداً (يمكن المنفذ محجوب، أو الجهاز مطفي)
 
 
-# منافذ ONVIF المعروفة: Tapo 2020، Reolink 8000، وغيرها
+# منافذ ONVIF المعروفة عند أغلب الكاميرات
 ONVIF_PORTS = [2020, 80, 8000, 8080, 8899, 888, 5000]
 
 
