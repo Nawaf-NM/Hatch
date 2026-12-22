@@ -36,13 +36,14 @@ _last_snap = [""]
 def snap_name(now=None):
     """اسم لقطة بالوقت (للترتيب). اسمين بنفس الجزء من الثانية؟ الثاني يزيد 1 مللي ثانية."""
     now = now or datetime.datetime.now()
+    fmt = lambda t: t.strftime("%Y%m%d-%H%M%S-") + f"{t.microsecond // 1000:03d}.jpg"
     with _snap_lock:
-        while True:
-            name = now.strftime("%Y%m%d-%H%M%S-") + f"{now.microsecond // 1000:03d}.jpg"
-            if name > _last_snap[0]:
-                _last_snap[0] = name
-                return name
-            now += datetime.timedelta(milliseconds=1)
+        name = fmt(now)
+        if name <= _last_snap[0]:              # نفس الجزء من الثانية، أو الساعة رجعت لورا
+            last = datetime.datetime.strptime(_last_snap[0][:-4], "%Y%m%d-%H%M%S-%f")
+            name = fmt(last + datetime.timedelta(milliseconds=1))
+        _last_snap[0] = name
+        return name
 
 
 def snap_path(name):

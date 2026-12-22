@@ -549,8 +549,12 @@ def test_snap_names_are_unique_and_ordered():
     import datetime
     import camhub
     t = datetime.datetime(2026, 12, 21, 21, 42, 0, 5000)
+    camhub._last_snap[0] = ""
     names = [camhub.snap_name(t) for _ in range(3)]
     assert names == sorted(set(names)) and len(set(names)) == 3
+    assert names[0] == "20261221-214200-005.jpg" and names[2] == "20261221-214200-007.jpg"
+    back = camhub.snap_name(t - datetime.timedelta(hours=5))   # الساعة رجعت: بدون تعليق
+    assert back == "20261221-214200-008.jpg"
 
 
 def test_auto_clip_logs_without_popups(garage_home):
