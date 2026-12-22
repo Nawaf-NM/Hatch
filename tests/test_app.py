@@ -1600,3 +1600,15 @@ def test_stale_did_not_move_window_clears_when_sensor_later_sees_movement(app, s
     assert app.log.entries()[1][-1]["d"] == "الحساس شاف الحركة بعد التنبيه" or \
         any(e["d"] == "الحساس شاف الحركة بعد التنبيه" for e in app.log.entries()[1])
     assert [k for k, _ in app.controller.backend.door.calls] == ["open"]   # ولا أمر زيادة
+
+
+def test_open_sound_is_soft_and_regenerates_when_changed(garage_home):
+    import os
+    import sound
+    old = os.path.join(os.path.dirname(sound.path("open")), "sound-open.wav")
+    open(old, "wb").write(b"x")                              # ملف النغمة القديمة المزعجة
+    p = sound.ensure("open")
+    assert p != old and os.path.exists(p) and not os.path.exists(old)
+    loud = max(abs(v) for v in sound.samples(sound.TONES["warn"]))
+    soft = max(abs(v) for v in sound.samples(sound.TONES["open"]))
+    assert soft < loud / 3

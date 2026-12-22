@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0.1
+- A much softer, quieter sound when the door opens.
 - The "door didn't move" window now clears itself if the sensor reports movement afterwards (logged, and no extra command is sent).
 - Fixed a possible freeze when naming snapshots after the computer's clock went back.
 
