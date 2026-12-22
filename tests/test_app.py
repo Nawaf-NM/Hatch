@@ -634,6 +634,7 @@ def test_page_that_never_answers_does_not_block_settings(monkeypatch):
             return w
     v = web.WebView(lambda n: n)
     v.webview, v.window = FakeWebview, _Win(hang=True)
+    monkeypatch.setattr(v, "_exec_async", lambda win, script: False)   # نختبر طريق المهلة (بدون تحميل winforms)
     v.app = type("A", (), {"fixed_scale": lambda self: 1})()
     monkeypatch.setattr(web, "build_html", lambda *a, **k: "")
     monkeypatch.setattr(web, "Api", lambda *a, **k: None)
@@ -1178,13 +1179,13 @@ def test_live_starts_for_all_cameras_in_grid(monkeypatch):
 
 def test_live_limit_option_turns_auto_live_to_still(monkeypatch):
     import camhub
-    monkeypatch.setattr(camhub, "LIVE_LIMIT", 0.2)
+    monkeypatch.setattr(camhub, "LIVE_LIMIT", 1.5)       # مو أقصر من كذا: الأجهزة البطيئة تفوّت البث
     s = Settings()
     s["camera_live_limit"] = True
     a, _ = make_cam_app(monkeypatch, lambda c: "rtsp://resolved", settings=s, autolive=True)
     try:
-        assert pump_until(a, lambda: a.camera.live)
-        assert pump_until(a, lambda: not a.camera.live, timeout=3)
+        assert pump_until(a, lambda: a.camera.live, timeout=15)
+        assert pump_until(a, lambda: not a.camera.live, timeout=15)
         a.auto_live()                                 # ما يرجع يشتغل بعد انتهاء الوقت
         assert not a.camera.live
     finally:

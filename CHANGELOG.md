@@ -3,6 +3,7 @@
 ## 1.0 · First release as Hatch
 First public release. The program was previously called "Garage Door"; settings, the log and sign-in move over automatically.
 
+- Works with Meross garage door openers (MSG100, MSG200…), not only the MSG100.
 - Controls: open, close, stop, quarter and half, and 25 / 50 / 75 % after calibration. Never retries a command automatically.
 - View modes: compact, tall, wide and a camera grid. Dark themes, Arabic and English.
 - Tray icon, global hotkeys and a command line.

@@ -245,3 +245,14 @@ def test_sensor_open_does_not_end_movement_early():
     time.sleep(0.1)
     assert c.state == "moving"                      # الباب بدأ ينفتح بس، لسه يتحرك
     c.shutdown()
+
+
+def test_door_channel_single_and_multi_door():
+    from core import door_channel
+
+    class D:
+        def __init__(self, n):
+            self.channels = list(range(n))
+    assert door_channel(D(1)) == 0          # MSG100: باب واحد
+    assert door_channel(D(4)) == 1          # MSG200: القطعة (0) + 3 أبواب، نستخدم الأول
+    assert door_channel(object()) == 0

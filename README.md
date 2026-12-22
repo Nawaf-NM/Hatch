@@ -2,15 +2,15 @@
 
 <p align="center"><img src="docs/screenshot.png" width="420" alt="Hatch"></p>
 
-**Hatch** is a small Windows tray app that controls a rolling garage door through a **Meross MSG100** and its built-in door sensor.
+**Hatch** is a small Windows tray app that controls a garage door through a **Meross smart garage door opener** (such as the MSG100 or MSG200) and its built-in door sensor.
 Open, close, stop and partial opening in one click, global hotkeys, a command line, ONVIF / RTSP cameras,
 an activity log with camera snapshots and statistics, and an away mode. The interface is available in Arabic (RTL) and English, with dark themes.
 
-> ⚠️ The MSG100 only sends a single pulse, and a repeated pulse reverses the door. **Hatch never retries a failed command.**
+> ⚠️ Meross garage openers only send a single pulse, and a repeated pulse reverses the door. **Hatch never retries a failed command.**
 > Use it at your own risk: you are responsible for your door and for anyone near it.
 
 ## Safety first
-- The MSG100 gives **one pulse only**, and a second pulse reverses the door. Hatch **never retries a failed command** and never sends a command on its own. Even "Close now" is sent only when you click it.
+- The opener gives **one pulse only**, and a second pulse reverses the door. Hatch **never retries a failed command** and never sends a command on its own. Even "Close now" is sent only when you click it.
 - Reading the sensor never moves the door.
 - No port is opened to the internet. Internal connections use `127.0.0.1` only, and cameras stay on your home network.
 - Passwords (Meross and cameras) are stored only in the Windows Credential Manager (keyring). They are never written to any file, log or backup.
@@ -31,6 +31,7 @@ an activity log with camera snapshots and statistics, and an away mode. The inte
 - Settings and passwords are kept across updates, because they are stored outside the program folder.
 - Uninstall from Windows "Apps". Your settings are kept.
 - Requires Windows 10 or 11 (Microsoft Edge WebView2 is already included).
+- Works with Meross garage door openers (MSG100, MSG200 and other models in the same family). Hatch controls the first opener in your account; on a multi-door MSG200 it controls the first door. Tested on the MSG100.
 - The first command you send opens a window asking for your Meross email and password.
 - Coming from the earlier name "Garage Door"? The installer removes the old copy, and your settings, log and sign-in move over automatically.
 
@@ -42,7 +43,7 @@ an activity log with camera snapshots and statistics, and an away mode. The inte
   - Each mode remembers its size and position. With "Switch view mode automatically" (on by default), widening the window switches to wide, and shrinking it switches back.
 - Closing the window only hides it. Quit from the tray icon menu.
 - **Tray icon colour:** grey offline, green ready, orange moving, red error.
-- **Stop:** the MSG100 has no stop command, so Stop sends a close pulse while the door is moving.
+- **Stop:** Meross openers have no stop command, so Stop sends a close pulse while the door is moving.
 - **Calibration:** close the door fully, click Calibrate → Start, then Done the moment the door reaches the end. The 25 %, 50 % and 75 % buttons then work, and quarter / half are derived from it. Before calibration, quarter uses the seconds field (1 to 10).
 - **Quarter and half seconds:** you can set them yourself in Settings; they take priority over calibration. Leave them empty to use the calibration (25 % and 50 %).
 - **Open-too-long alert:** if the sensor reports the door open for 10 minutes, an alert offers Close now, Snooze 5 minutes or Dismiss, and it disappears when the door closes. Without sensor readings, it uses the last command sent. The time is set in Settings; 0 turns it off.

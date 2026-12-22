@@ -68,6 +68,13 @@ def clock_text(t=None):
     return f"{hour}:{lt.tm_min:02d} {'ص' if lt.tm_hour < 12 else 'م'}"
 
 
+def door_channel(door):
+    """رقم الباب: MSG100 فيها باب واحد (0). MSG200 فيها 3 أبواب (1 إلى 3) و0 للقطعة نفسها:
+    نستخدم الأول (1)، زي المكتبة."""
+    channels = getattr(door, "channels", None) or getattr(door, "_channels", None) or []
+    return 0 if len(channels) < 2 else 1
+
+
 class CommandRejected(Exception):
     """أمر لم يُرسل أصلاً (ضغط مزدوج، مدخل غير صالح...)."""
 
@@ -94,10 +101,11 @@ class MerossBackend:
                 manager.default_transport_mode = TransportMode.LAN_HTTP_FIRST
                 await manager.async_init()
                 await manager.async_device_discovery()
-                doors = manager.find_devices(device_type="msg100")
+                from meross_iot.controller.mixins.garage import GarageOpenerMixin
+                doors = manager.find_devices(device_class=GarageOpenerMixin)   # MSG100 أو MSG200...
                 if not doors:
                     manager.close()
-                    raise RuntimeError("ما لقيت قطعة MSG100 في حسابك")
+                    raise RuntimeError("ما لقيت جهاز قراج من Meross في حسابك")
                 await doors[0].async_update()
             except BaseException:
                 await client.async_logout()
@@ -135,7 +143,7 @@ class Controller:
         self._settle_handle = None
         self._settle_message = None
         self.sending = False            # True بس وقت إرسال النبضة (قبل ما ترد القطعة)
-        # ---- حساس الباب المدمج في MSG100 ----
+        # ---- حساس الباب المدمج في جهاز القراج ----
         self.door_open = None           # True مفتوح / False مغلق / None غير معروف
         self.door_changed_at = None     # وقت آخر تغيّر (time.time)
         self._door_listeners = []       # fn(is_open, changed_at, first)
@@ -180,7 +188,7 @@ class Controller:
         if door is None:
             return
         try:
-            value = door.get_is_open(channel=0)
+            value = door.get_is_open(channel=door_channel(door))
         except Exception:
             return
         if value is None:
@@ -327,20 +335,20 @@ class Controller:
             await self._attach(door)
             self._fast_poll()
             if cmd == "open":
-                await door.async_open(channel=0)
+                await door.async_open(channel=door_channel(door))
                 self._mark("open")
             elif cmd in ("close", "stop"):
-                await door.async_close(channel=0)
+                await door.async_close(channel=door_channel(door))
                 self._mark(cmd)
             else:
                 self._cancel_partial()
                 self.partial_task = me
-                await door.async_open(channel=0)
+                await door.async_open(channel=door_channel(door))
                 self._mark("open")      # لو فشل الإغلاق بعدها، الباب يُعتبر مفتوحاً
                 self.sending = False
                 self._set_state("moving", f"{name} ({seconds:g} ث)...")
                 await asyncio.sleep(seconds)
-                await door.async_close(channel=0)
+                await door.async_close(channel=door_channel(door))
                 self._mark("partial")
         except asyncio.CancelledError:
             self._report(cmd, source, "cancelled", "أُلغي بأمر أحدث", seconds)

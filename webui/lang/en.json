@@ -310,7 +310,6 @@
   "ما قدرت أقرأ الملف: {}": "Couldn't read the file: {}",
   "ما قدرت أوصل للكاميرا على {} ({})": "Couldn't reach the camera at {} ({})",
   "ما لقيت أي بث في الكاميرا": "No stream found in the camera",
-  "ما لقيت قطعة MSG100 في حسابك": "No MSG100 device found in your account",
   "ما لقيت ملف التحديث": "Update file not found",
   "ما نجح": "Didn't work",
   "ما وصلت صورة من الكاميرا أثناء التسجيل": "No image came from the camera while recording",
@@ -482,6 +481,7 @@
   "الأوامر حسب المصدر": "Commands by source",
   "تنبيهات الغياب": "Away alerts",
   "مرات ما تحرك الباب": "Times the door didn't move",
-  "تنبيهات الفتح الطويل": "Open-too-long alerts"
+  "تنبيهات الفتح الطويل": "Open-too-long alerts",
+  "ما لقيت جهاز قراج من Meross في حسابك": "No Meross garage door opener found in your account"
  }
 }
