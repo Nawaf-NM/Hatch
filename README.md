@@ -1,6 +1,6 @@
 # Hatch
 
-<p align="center"><img src="docs/screenshot.png" width="420" alt="Hatch"></p>
+<p align="center"><img src="docs/hero.png" width="860" alt="Hatch: wide and compact modes"></p>
 
 **Hatch** is a small Windows tray app that controls a garage door through a **Meross smart garage door opener** (such as the MSG100 or MSG200) and its built-in door sensor.
 Open, close, stop and partial opening in one click, global hotkeys, a command line, ONVIF / RTSP cameras,
@@ -8,6 +8,17 @@ an activity log with camera snapshots and statistics, and an away mode. The inte
 
 > ⚠️ Meross garage openers only send a single pulse, and a repeated pulse reverses the door. **Hatch never retries a failed command.**
 > Use it at your own risk: you are responsible for your door and for anyone near it.
+
+## Screenshots
+<table>
+  <tr>
+    <td width="36%" valign="top"><img src="docs/compact.png" alt="Compact mode"><br><sub><b>Compact:</b> fits a small corner of the screen</sub></td>
+    <td valign="top"><img src="docs/wide.png" alt="Wide mode"><br><sub><b>Wide:</b> door state, recent activity and big buttons</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/cameras.png" alt="Camera grid"><br><sub><b>Camera grid:</b> door controls and up to 8 cameras side by side</sub></td>
+  </tr>
+</table>
 
 ## Safety first
 - The opener gives **one pulse only**, and a second pulse reverses the door. Hatch **never retries a failed command** and never sends a command on its own. Even "Close now" is sent only when you click it.
