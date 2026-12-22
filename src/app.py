@@ -1002,6 +1002,9 @@ class App:
         text = "مفتوح" if is_open else "مغلق"
         if self.expect and is_open == self.expect[2]:
             self.expect = None                 # تحرك مثل ما انطلب
+        if not first and self.toast_info and self.toast_info["kind"] == "nomove":
+            self.drop_toast("nomove")          # تنبيه «ما تحرك» صار قديم: الحساس شاف حركة
+            self.log.write("تأكيد الحركة", "sensor", "info", "الحساس شاف الحركة بعد التنبيه")
         img = None if first else self._capture_now(SNAP_AFTER_SENSOR)
         self.log.write("حساس الباب", "sensor", "info", text, img=img)
         if first:

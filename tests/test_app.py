@@ -1583,3 +1583,20 @@ def test_old_text_log_renamed(garage_home):
     (garage_home / "garage.log").write_text("x\n", encoding="utf-8")
     log = OpLog()
     assert log.path.endswith("hatch.log") and (garage_home / "hatch.log").exists()
+
+
+def test_stale_did_not_move_window_clears_when_sensor_later_sees_movement(app, sounds):
+    shown = []
+    app.view.toast = lambda info: shown.append(info["kind"])
+    app.view.close_toast = lambda: shown.append("closed")
+    app.move_wait = lambda: 0.2
+    pump(app, 0.3)
+    run_until(app, app.dispatch("open", "ui"))
+    app.visible = False
+    pump(app, 0.5)                                       # الحساس ما تغيّر: تنبيه
+    assert shown == ["nomove"] and app.toast_info["kind"] == "nomove"
+    push(app, True)                                      # بعدين الحساس شاف الحركة
+    assert shown[-1] == "closed" and app.toast_info is None
+    assert app.log.entries()[1][-1]["d"] == "الحساس شاف الحركة بعد التنبيه" or \
+        any(e["d"] == "الحساس شاف الحركة بعد التنبيه" for e in app.log.entries()[1])
+    assert [k for k, _ in app.controller.backend.door.calls] == ["open"]   # ولا أمر زيادة

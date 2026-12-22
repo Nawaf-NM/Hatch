@@ -482,6 +482,7 @@
   "تنبيهات الفتح الطويل": "Open-too-long alerts",
   "ما لقيت جهاز قراج من Meross في حسابك": "No Meross garage door opener found in your account",
   "يشتغل مع كاميرات المراقبة اللي تدعم ONVIF أو تعطي رابط RTSP، وهذا أغلب الكاميرات. اكتب الـ IP بس، والبرنامج يعرف رابط البث بنفسه. إذا كان المنفذ غلط يجرب المنافذ المعروفة، وتقدر تكتب رابط rtsp:// كامل بدل الـ IP.": "Works with security cameras that support ONVIF or provide an RTSP link, which covers most cameras. Just enter the IP and the program finds the stream address itself. If the port is wrong it tries the common ports, and you can enter a full rtsp:// link instead of the IP.",
-  "اسم المستخدم وكلمة المرور: حساب الكاميرا نفسها (من تطبيق الكاميرا أو صفحة إعداداتها). بعض الكاميرات تطلب تسوي حساب خاص للكاميرا غير حساب التطبيق.": "Username and password: the camera's own account (from the camera's app or its settings page). Some cameras ask you to create a separate camera account, different from your app account."
+  "اسم المستخدم وكلمة المرور: حساب الكاميرا نفسها (من تطبيق الكاميرا أو صفحة إعداداتها). بعض الكاميرات تطلب تسوي حساب خاص للكاميرا غير حساب التطبيق.": "Username and password: the camera's own account (from the camera's app or its settings page). Some cameras ask you to create a separate camera account, different from your app account.",
+  "الحساس شاف الحركة بعد التنبيه": "The sensor saw the door move after the warning"
  }
 }
