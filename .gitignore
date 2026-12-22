@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Build output
+build/
+dist/
+*.spec
+hatch-setup.exe
+*.zip
+tests.log
+
+# Local data (never commit)
+settings.json
+oplog.jsonl
+hatch.log
+ipc.token
+state.json
+snaps/
+*.bad
+.env
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

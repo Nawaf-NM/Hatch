@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; font-src data:; img-src data: http://127.0.0.1:*">
+<title>Hatch</title>
+<style>
+/*STYLE*/
+</style>
+</head>
+<body data-layout="main" data-door="unknown" data-conn="offline">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset="1" stop-color="#ff3df2"/></linearGradient>
+    <linearGradient id="g-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d9d3ff"/><stop offset="1" stop-color="#9f93ff"/></linearGradient>
+    <linearGradient id="g-gloss2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6ad5"/><stop offset=".5" stop-color="#7b6bff"/><stop offset="1" stop-color="#29d3ff"/></linearGradient>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></g></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></g></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="currentColor"/></symbol>
+    <symbol id="i-p25" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6.5" y="6.5" width="11" height="8.5" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-p50" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6.5" y="6.5" width="11" height="5.5" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-p75" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6.5" y="6.5" width="11" height="2.8" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="m-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></g></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3z"/></g></symbol>
+    <symbol id="m-mini" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="m-main" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="m-wide" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 6v12" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="logo" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#2c5caa"/><rect x="7" y="8" width="18" height="17" rx="2" fill="#fff"/><rect x="9" y="11" width="14" height="14" fill="#10224a"/><rect x="10" y="12" width="12" height="2.6" rx="1" fill="#e2ecfc"/><rect x="10" y="16" width="12" height="2.6" rx="1" fill="#e2ecfc"/><rect x="10" y="20" width="12" height="2.6" rx="1" fill="#e2ecfc"/></symbol>
+  </defs>
+</svg>
+
+<template id="modes-tpl">
+  <div class="modes" role="group" aria-label="وضع العرض">
+    <button type="button" data-mode="mini" title="مصغّر"><svg><use href="#m-mini"/></svg></button>
+    <button type="button" data-mode="main" title="طولي"><svg><use href="#m-main"/></svg></button>
+    <button type="button" data-mode="wide" title="عريض"><svg><use href="#m-wide"/></svg></button>
+    <button type="button" data-mode="grid" title="الكاميرات"><svg><use href="#m-grid"/></svg></button>
+  </div>
+</template>
+
+<template id="partial-tpl">
+  <div class="partial">
+    <div class="row-head">
+      <span class="label">فتح جزئي</span>
+      <span class="muted" data-t="full_text"></span>
+    </div>
+    <div class="chips">
+      <button type="button" class="chip" data-preset="25"><svg><use href="#i-p25"/></svg><span>ربع</span><small data-t="sec_quarter"></small></button>
+      <button type="button" class="chip" data-preset="50"><svg><use href="#i-p50"/></svg><span>نصف</span><small data-t="sec_half"></small></button>
+      <button type="button" class="chip" data-preset="75"><svg><use href="#i-p75"/></svg><span>75%</span><small data-t="sec_partial"></small></button>
+    </div>
+    <label class="manual" data-show="manual">
+      <span>ثواني الربع (1 إلى 10)</span>
+      <input type="text" inputmode="decimal" maxlength="4" class="box" aria-label="ثواني الربع">
+    </label>
+  </div>
+</template>
+
+<template id="cam-tpl">
+  <div class="cam" data-cam hidden>
+    <div class="cam-tabs" data-camtabs hidden></div>
+    <button type="button" class="cam-view" data-camview aria-label="كاميرا المراقبة">
+      <span class="zoom-box" data-zoombox><img data-cam-img alt="" draggable="false"></span>
+      <span class="zoom-level" data-zoomreset title="رجوع للحجم الأصلي" hidden></span>
+      <span class="cam-msg" data-cam-msg></span>
+      <span class="cam-badge" data-cam-badge></span>
+    </button>
+    <div class="cam-tools">
+      <button type="button" data-camtool="rec" class="rec-btn" title="تسجيل فيديو" aria-label="تسجيل فيديو"><svg><use href="#i-rec"/></svg></button>
+      <button type="button" data-camtool="refresh" title="صورة جديدة" aria-label="صورة جديدة"><svg><use href="#i-refresh"/></svg></button>
+      <button type="button" data-camtool="full" title="تكبير" aria-label="تكبير"><svg><use href="#i-expand"/></svg></button>
+    </div>
+  </div>
+</template>
+
+<template id="cam-item-tpl">
+  <div class="cam-item">
+    <div class="cam-item-head">
+      <label class="switch" title="تفعيل الكاميرا"><input type="checkbox" data-k="enabled"><span></span></label>
+      <input type="text" data-k="name" class="cam-name" maxlength="40" aria-label="اسم الكاميرا" placeholder="اسم الكاميرا">
+      <button type="button" class="cam-del" data-camdel title="حذف الكاميرا" aria-label="حذف الكاميرا">✕</button>
+    </div>
+    <label class="field inline"><span>العنوان (IP)</span><input type="text" data-k="host" dir="ltr" spellcheck="false" placeholder="192.168.1.50"></label>
+    <label class="field inline"><span>منفذ ONVIF</span><input type="text" data-k="port" inputmode="numeric" dir="ltr" class="port"></label>
+    <label class="field inline"><span>جودة البث</span><select data-k="quality"></select></label>
+    <label class="field inline"><span>اسم المستخدم</span><input type="text" data-k="user" dir="ltr" spellcheck="false"></label>
+    <label class="field inline"><span>كلمة المرور</span><input type="password" data-k="password" dir="ltr"></label>
+  </div>
+</template>
+
+<!-- ========== أ: طولي ========== -->
+<main id="main" class="layout">
+  <header class="top">
+    <div class="brand"><svg class="logo"><use href="#logo"/></svg><h1>Hatch</h1></div>
+    <div class="slot-modes"></div>
+  </header>
+  <div class="conn-row">
+    <div class="conn-pill"><span class="dot"></span><span data-t="conn_line"></span></div>
+    <button type="button" class="away-pill" data-away hidden title="اضغط لإيقاف وضع الغياب"><span class="dot"></span><span>وضع الغياب</span></button>
+    <div class="status" data-t="status"></div>
+  </div>
+
+  <section class="door-card">
+    <div class="slot-cam"></div>
+    <div class="door-art" data-art></div>
+    <div class="door-title"><svg class="door-icon"><use data-icon href="#i-help"/></svg><span data-t="door_title"></span></div>
+    <div class="door-sub" data-t="door_sub"></div>
+  </section>
+
+  <div class="ctl">
+  <button type="button" class="primary" data-primary>
+    <svg><use data-primary-icon href="#i-up"/></svg><span data-primary-text>فتح الباب</span>
+  </button>
+  <div class="pair">
+    <button type="button" class="soft stop" data-cmd="stop"><svg><use href="#i-stop"/></svg>إيقاف</button>
+    <button type="button" class="soft" data-secondary><svg><use data-secondary-icon href="#i-down"/></svg><span data-secondary-text>قفل</span></button>
+  </div>
+  </div>
+
+  <div class="slot-partial"></div>
+
+  <footer class="bottom">
+    <nav class="iconnav">
+      <button type="button" data-action="settings"><svg><use href="#i-gear"/></svg>الإعدادات</button>
+      <button type="button" data-action="calibration"><svg><use href="#i-timer"/></svg>المعايرة</button>
+      <button type="button" data-action="log"><svg><use href="#i-list"/></svg>السجل</button>
+      <button type="button" data-action="account"><svg><use href="#i-user"/></svg><span data-t="account_text"></span></button>
+    </nav>
+  </footer>
+</main>
+
+<!-- ========== ب: عريض ========== -->
+<main id="wide" class="layout">
+  <section class="panel">
+    <header class="top">
+      <div class="brand"><svg class="logo"><use href="#logo"/></svg><h1>Hatch</h1></div>
+      <div class="conn-pill small"><span class="dot"></span><span data-t="conn_text"></span></div>
+    </header>
+    <div class="door-card">
+      <div class="slot-cam"></div>
+      <div class="door-art small" data-art></div>
+      <div class="door-title"><svg class="door-icon"><use data-icon href="#i-help"/></svg><span data-t="door_title"></span></div>
+      <div class="door-sub" data-t="door_sub"></div>
+    </div>
+    <div class="status" data-t="status"></div>
+    <div class="recent">
+      <div class="label">آخر العمليات</div>
+      <ul data-recent></ul>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="controls-head"><div class="slot-modes"></div></div>
+    <div class="big-pair">
+      <button type="button" class="big open" data-cmd="open"><svg><use href="#i-up"/></svg><span>فتح</span><kbd data-hk="open"></kbd></button>
+      <button type="button" class="big close" data-cmd="close"><svg><use href="#i-down"/></svg><span>قفل</span><kbd data-hk="close"></kbd></button>
+    </div>
+    <button type="button" class="wide-stop" data-cmd="stop"><svg><use href="#i-stop"/></svg><span>إيقاف</span><kbd data-hk="stop"></kbd></button>
+    <div class="card slot-partial"></div>
+    <nav class="textnav">
+      <button type="button" data-action="settings">الإعدادات</button>
+      <button type="button" data-action="calibration">المعايرة</button>
+      <button type="button" data-action="log">السجل الكامل</button>
+      <button type="button" data-action="account" data-t="account_text"></button>
+    </nav>
+  </section>
+</main>
+
+<!-- ========== د: الكاميرات ========== -->
+<template id="tile-tpl">
+  <section class="tile" data-tile>
+    <div class="zoom-box" data-zoombox>
+      <img data-cam-img alt="" draggable="false">
+    </div>
+    <span class="cam-msg" data-cam-msg></span>
+    <div class="tile-bar"><span class="tile-name" data-tile-name></span><span class="tile-state" data-tile-state></span></div>
+    <span class="zoom-level" data-zoomreset title="رجوع للحجم الأصلي" hidden></span>
+    <span class="tile-hint" data-tile-hint></span>
+    <div class="tile-tools">
+      <button type="button" data-tiletool="rec" class="rec-btn" title="تسجيل فيديو" aria-label="تسجيل فيديو"><svg><use href="#i-rec"/></svg></button>
+      <button type="button" data-tiletool="refresh" title="صورة جديدة" aria-label="صورة جديدة"><svg><use href="#i-refresh"/></svg></button>
+      <button type="button" data-tiletool="full" title="تكبير" aria-label="تكبير"><svg><use href="#i-expand"/></svg></button>
+    </div>
+  </section>
+</template>
+
+<main id="grid" class="layout">
+  <section class="gpanel">
+    <header class="top">
+      <div class="brand"><svg class="logo"><use href="#logo"/></svg><h1>Hatch</h1></div>
+      <div class="gpanel-head-end">
+        <div class="status" data-t="status"></div>
+        <button type="button" class="away-pill small" data-away hidden title="اضغط لإيقاف وضع الغياب"><span class="dot"></span><span>وضع الغياب</span></button>
+        <div class="conn-pill small"><span class="dot"></span><span data-t="conn_text"></span></div>
+        <div class="slot-modes"></div>
+      </div>
+    </header>
+    <div class="grow">
+    <div class="gdoor">
+      <span class="state-badge"><svg><use data-icon href="#i-help"/></svg></span>
+      <div><div class="door-title"><span data-t="door_title"></span></div><div class="door-sub" data-t="door_sub"></div></div>
+    </div>
+    <div class="gbtns">
+      <button type="button" class="gbtn open" data-cmd="open"><svg><use href="#i-up"/></svg><span>فتح</span><kbd data-hk="open"></kbd></button>
+      <button type="button" class="gbtn stop" data-cmd="stop"><svg><use href="#i-stop"/></svg><span>إيقاف</span><kbd data-hk="stop"></kbd></button>
+      <button type="button" class="gbtn close" data-cmd="close"><svg><use href="#i-down"/></svg><span>قفل</span><kbd data-hk="close"></kbd></button>
+    </div>
+    </div>
+    <div class="slot-partial compact"></div>
+    <nav class="gnav">
+      <button type="button" data-action="settings"><svg><use href="#i-gear"/></svg>الإعدادات</button>
+      <button type="button" data-action="calibration"><svg><use href="#i-timer"/></svg>المعايرة</button>
+      <button type="button" data-action="log"><svg><use href="#i-list"/></svg>السجل</button>
+      <button type="button" data-action="settings"><svg><use href="#i-cam"/></svg>الكاميرات</button>
+    </nav>
+  </section>
+  <p class="grid-empty" data-grid-empty hidden>ما فيه كاميرات مفعّلة. أضفها من الإعدادات › كاميرات المراقبة.</p>
+</main>
+
+<!-- ========== ج: مصغّر ========== -->
+<main id="mini" class="layout">
+  <header class="top">
+    <div class="brand">
+      <span class="state-badge"><svg><use data-icon href="#i-help"/></svg></span>
+      <div class="titles">
+        <h1 class="door-color" data-t="door_short"></h1>
+        <span class="muted" data-t="mini_sub"></span>
+      </div>
+    </div>
+    <div class="slot-modes"></div>
+  </header>
+  <div class="trio">
+    <button type="button" class="tile open" data-cmd="open"><svg><use href="#i-up"/></svg>فتح</button>
+    <button type="button" class="tile stop" data-cmd="stop"><svg><use href="#i-stop"/></svg>إيقاف</button>
+    <button type="button" class="tile close" data-cmd="close"><svg><use href="#i-down"/></svg>قفل</button>
+  </div>
+  <div class="slot-partial compact"></div>
+  <footer class="mini-foot">
+    <span class="conn"><span class="dot"></span><span data-t="conn_line"></span></span>
+    <span class="muted ellipsis" data-t="status"></span>
+  </footer>
+</main>
+
+<!-- ========== النوافذ الداخلية ========== -->
+<div class="overlay" id="overlay" hidden>
+
+  <section class="modal" id="m-alert" hidden role="alertdialog" aria-labelledby="alert-title">
+    <h2 id="alert-title" class="warn" data-t="alert_title"></h2>
+    <p data-t="alert_text"></p>
+    <p class="muted" data-t="alert_note"></p>
+    <div class="actions three">
+      <button type="button" class="btn red" data-alert="close">قفل الآن</button>
+      <button type="button" class="btn amber" data-alert="snooze">تأجيل 5 دقائق</button>
+      <button type="button" class="btn ghost" data-alert="ignore">تجاهل</button>
+    </div>
+  </section>
+
+  <form class="modal" id="m-login" hidden autocomplete="off">
+    <h2>دخول Meross</h2>
+    <p class="muted">تنحفظ بيانات الدخول في مدير كلمات المرور في ويندوز فقط، ولا تُكتب في أي ملف.</p>
+    <label class="field"><span>الإيميل</span><input type="email" name="email" dir="ltr" required></label>
+    <label class="field"><span>كلمة المرور</span><input type="password" name="password" dir="ltr" required></label>
+    <div class="actions">
+      <button type="submit" class="btn green">دخول وإرسال الأمر</button>
+      <button type="button" class="btn ghost" data-close>إلغاء</button>
+    </div>
+  </form>
+
+  <form class="modal" id="m-camlogin" hidden autocomplete="off">
+    <h2 data-t="cam_login_title">دخول الكاميرا</h2>
+    <p class="muted" data-t="cam_login_text"></p>
+    <p class="muted">ينحفظ اسم المستخدم وكلمة المرور في مدير كلمات المرور في ويندوز فقط.</p>
+    <label class="field"><span>اسم المستخدم</span><input type="text" name="user" dir="ltr" spellcheck="false" required></label>
+    <label class="field"><span>كلمة المرور</span><input type="password" name="password" dir="ltr"></label>
+    <div class="actions">
+      <button type="submit" class="btn green">دخول</button>
+      <button type="button" class="btn ghost" data-close>إلغاء</button>
+    </div>
+  </form>
+
+  <section class="modal" id="m-message" hidden role="alertdialog">
+    <h2 class="danger" data-msg-title></h2>
+    <p class="pre" data-msg-text></p>
+    <div class="actions"><button type="button" class="btn ghost" data-close>حسناً</button></div>
+  </section>
+
+  <section class="modal" id="m-calibration" hidden>
+    <h2>المعايرة</h2>
+    <p class="muted">تقيس كم ثانية ياخذ الباب عشان ينفتح كامل، وبعدها تشتغل أزرار الربع والنصف و75% بدقة.</p>
+    <ol class="steps" data-steps></ol>
+    <p class="note" data-t="calib_note"></p>
+    <div class="timer" data-t="calib_timer"></div>
+    <div class="actions">
+      <button type="button" class="btn blue" data-calib="start">ابدأ</button>
+      <button type="button" class="btn green" data-calib="finish" hidden>انتهى</button>
+      <button type="button" class="btn ghost" data-calib="close">إلغاء</button>
+    </div>
+  </section>
+
+  <form class="modal" id="m-settings" hidden autocomplete="off">
+    <h2>الإعدادات</h2>
+    <fieldset>
+      <legend>اختصارات الكيبورد (تعمل من أي برنامج)</legend>
+      <div class="keys" data-keys></div>
+      <p class="hint">مثال: Ctrl+Alt+O. اترك الخانة فاضية لإلغاء الاختصار.</p>
+    </fieldset>
+    <fieldset class="toggles">
+      <label><input type="checkbox" name="hotkeys_enabled"><span>تفعيل الاختصارات</span></label>
+      <label><input type="checkbox" name="notifications"><span>إشعارات ويندوز بعد كل أمر</span></label>
+      <label><input type="checkbox" name="autostart"><span>التشغيل مع الويندوز</span></label>
+      <label><input type="checkbox" name="start_minimized"><span>مع تشغيل الويندوز يبدأ مصغّر جنب الساعة (بدون نافذة)</span></label>
+      <label><input type="checkbox" name="auto_layout"><span>تبديل وضع العرض تلقائياً حسب حجم النافذة</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>الشكل</legend>
+      <div class="theme-pick" role="radiogroup" aria-label="الثيم">
+        <label data-th="night"><input type="radio" name="theme" value="night"><i></i><span>ليلي</span></label>
+        <label data-th="remote"><input type="radio" name="theme" value="remote"><i></i><span>ريموت القراج</span></label>
+      </div>
+      <p class="hint">يتغير الشكل والأيقونات مباشرة للمعاينة، وينحفظ لما تضغط حفظ.</p>
+      <label class="field inline"><span>حجم الخط</span><select name="ui_scale"></select></label>
+      <label class="field inline"><span>اللغة</span><select name="language"></select></label>
+      <p class="hint">«تلقائي» يكبّر الخط والأزرار لما تكبّر النافذة.</p>
+    </fieldset>
+    <fieldset class="numbers">
+      <label class="field inline"><span>أقل فاصل بين أمرين (ثانية)</span><input type="text" inputmode="decimal" name="min_interval"></label>
+      <label class="field inline"><span>زمن الفتح الكامل (ثانية)</span><input type="text" inputmode="decimal" name="full_open_seconds"></label>
+      <p class="hint">يُحسب من المعايرة، ويمكن تعديله يدوياً.</p>
+      <label class="field inline"><span>ثواني الربع</span><input type="text" inputmode="decimal" name="quarter_seconds" placeholder="تلقائي"></label>
+      <label class="field inline"><span>ثواني النص</span><input type="text" inputmode="decimal" name="half_seconds" placeholder="تلقائي"></label>
+      <p class="hint">اتركها فاضية عشان تنحسب من المعايرة (25% و50%).</p>
+      <label class="field inline"><span>تنبيه إذا بقي مفتوحاً (دقيقة)</span><input type="text" inputmode="numeric" name="alert_minutes"></label>
+      <p class="hint">تنبيه فقط بدون قفل تلقائي. 0 = إيقاف التنبيه.</p>
+    </fieldset>
+    <fieldset class="toggles">
+      <legend>مراقبة الباب (تحتاج حساس الباب)</legend>
+      <label><input type="checkbox" name="verify_move"><span>نبّهني إذا الأمر وصل والباب ما تحرك</span></label>
+      <label><input type="checkbox" name="door_sound"><span>صوت لما ينفتح الباب</span></label>
+      <label><input type="checkbox" name="away_mode"><span>وضع الغياب: إنذار إذا انفتح الباب من برا البرنامج</span></label>
+      <p class="hint">بعد أمر الفتح أو القفل، إذا ما شاف الحساس حركة خلال زمن الفتح الكامل + 10 ث، يطلع تنبيه وينكتب في السجل. ما ينعاد الأمر تلقائياً أبداً.</p>
+      <p class="hint">وضع الغياب: إذا انفتح الباب بالريموت أو زر الجدار أو تطبيق Meross (مو من هذا البرنامج)، يطلع إنذار بصوت عالي فوق كل النوافذ مع لقطة وزر «اقفل الآن». تشغّله وتطفيه أيضاً من الأيقونة جنب الساعة.</p>
+    </fieldset>
+    <fieldset class="camera-set">
+      <legend>كاميرات المراقبة</legend>
+      <div class="cam-list" data-camlist></div>
+      <button type="button" class="btn blue add-cam" data-camadd>+ إضافة كاميرا</button>
+      <p class="hint">المفعّلة بس تظهر في البرنامج، وتتنقل بينها من الأزرار فوق الصورة. غيّرت كاميرا؟ اكتب الـ IP الجديد واحفظ، ويتصل البرنامج فيها على طول.</p>
+      <p class="hint">المنفذ: Tapo 2020، وإذا كان غلط يجرب البرنامج المنافذ المعروفة بنفسه. تقدر تكتب رابط rtsp:// كامل بدل الـ IP.</p>
+      <p class="hint">Tapo: سوّ «حساب الكاميرا» من تطبيق Tapo (إعدادات الكاميرا › الإعدادات المتقدمة › حساب الكاميرا)، واكتبه هنا. هو غير حساب تطبيق Tapo.</p>
+      <label class="check-line"><input type="checkbox" name="camera_live_limit"><span>البث المباشر يرجع صورة ثابتة بعد 3 دقائق</span></label>
+      <label class="check-line"><input type="checkbox" name="camera_stats"><span>عرض سرعة البث على الكاميرا (لمعرفة سبب التقطيع)</span></label>
+      <label class="check-line"><input type="checkbox" name="door_snapshots"><span>لقطة من الكاميرا مع كل عملية في السجل</span></label>
+      <label class="check-line"><input type="checkbox" name="clip_on_outside_open"><span>فيديو 10 ثواني لما ينفتح الباب من برا البرنامج</span></label>
+      <p class="hint">لقطة من الكاميرا الظاهرة بعد كل أمر للباب، وكل ما ينفتح أو ينقفل. تطلع في نافذة السجل، وينحفظ آخر 500 لقطة.</p>
+      <p class="hint">الكاميرات تشتغل بث مباشر أول ما يفتح البرنامج. ضغطة على البث توقفه وترجعه صورة ثابتة، وضغطة ثانية ترجّع البث. إذا فعّلت الخيار اللي فوق، يرجع البث صورة ثابتة بعد 3 دقائق.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-open-recordings>فتح مجلد التسجيلات</button></div>
+      <p class="hint">التسجيل: زر ● على الكاميرا أو كليك يمين على البث. ضغطة تبدأ، وضغطة ثانية توقف وتحفظ الفيديو في «الفيديوهات › Hatch». فيديو بدون صوت، ويوقف تلقائياً بعد ساعتين.</p>
+    </fieldset>
+    <fieldset>
+      <legend>نسخة احتياطية</legend>
+      <div class="actions">
+        <button type="button" class="btn blue" data-backup="export">حفظ نسخة كاملة...</button>
+        <button type="button" class="btn ghost" data-backup="import">استرجاع من نسخة...</button>
+      </div>
+      <p class="hint">لنقل البرنامج لجهاز ثاني: احفظ نسخة هنا، وفي الجهاز الجديد استرجعها. فيها كل الإعدادات والكاميرات والسجل ولقطات الكاميرا (ملف zip)، بدون كلمات المرور (حساب Meross وحسابات الكاميرات): تدخلها مرة وحدة في الجهاز الجديد.</p>
+    </fieldset>
+    <p class="hint version-line" data-version></p>
+    <p class="error" data-settings-error hidden></p>
+    <div class="actions">
+      <button type="submit" class="btn green">حفظ</button>
+      <button type="button" class="btn ghost" data-close>إلغاء</button>
+    </div>
+  </form>
+</div>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

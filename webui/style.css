@@ -1,0 +1,606 @@
+:root{
+  --bg:#0d1424; --card:#141d33; --line:#22304f; --chip:#162038; --field:#0f1a30;
+  --fg:#e8edf6; --muted:#9aa8c1; --muted2:#8796b1;
+  --green:#1f9d6b; --green-t:#3ddc97; --green-soft:#11301f;
+  --red:#c0392b; --red-t:#ff8a80; --red-soft:#2b1418;
+  --amber:#c77d12; --amber-t:#ffb347; --amber-soft:#2a1d10;
+  --blue:#2f6fdb; --outline:#2e4573; --outline-bg:#15213d;
+  --door:var(--muted); --door-soft:#1a2236;
+  --label:#c9d3e6; --mode-on:#2a3a5e; --mode-on-fg:#fff; --open-line:#4a3418; --open-sub:#d4b58a; --bad-t:#ff9d93;
+  --chip-fg:#cfdcf2; --chip-hover:#1c2b4f; --nav-line:#1f2a44; --nav-fg:#9fb4d9; --track:#2a3654; --knob:#cfd8ea; --tile-line:#1b2742;
+  --modal:#121b31;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--fg); overflow:hidden;
+  font-family:'Plex Arabic','Segoe UI',Tahoma,sans-serif; font-size:14px;
+  -webkit-user-select:none; user-select:none;
+}
+body[data-door=closed]{--door:var(--green-t); --door-soft:var(--green-soft)}
+body[data-door=open]{--door:var(--amber-t); --door-soft:var(--amber-soft)}
+button{font-family:inherit; color:inherit; cursor:pointer; border:0; background:none}
+button:disabled{cursor:not-allowed; opacity:.45}
+button:focus-visible,input:focus-visible{outline:2px solid #7aa7ff; outline-offset:2px}
+svg{width:20px; height:20px; flex:none}
+h1,h2{margin:0}
+.muted{color:var(--muted)}
+.label{color:var(--label); font-weight:600}
+[hidden]{display:none !important}
+
+/* ---------- الأوضاع ---------- */
+.layout{display:none; height:100%}
+body[data-layout=main] #main{display:flex}
+body[data-layout=wide] #wide{display:grid}
+body[data-layout=mini] #mini{display:flex}
+body[data-layout=grid] #grid{display:grid}
+
+.top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.brand h1{font-size:19px; font-weight:700; white-space:nowrap}
+.logo{width:30px; height:30px}
+.modes{display:flex; background:var(--chip); border-radius:10px; padding:3px; gap:2px}
+.modes button{width:30px; height:28px; border-radius:8px; color:var(--muted2); display:grid; place-items:center}
+.modes button svg{width:17px; height:17px}
+.modes button:hover{color:var(--fg)}
+.modes button[aria-pressed=true]{background:var(--mode-on); color:var(--mode-on-fg)}
+
+.dot{width:8px; height:8px; border-radius:50%; background:#8a8a8a; flex:none}
+body[data-conn=ready] .dot{background:var(--green-t)}
+body[data-conn=moving] .dot{background:var(--amber-t)}
+body[data-conn=error] .dot{background:#ff6b5e}
+.conn-pill{align-self:flex-start; display:flex; align-items:center; gap:7px; font-size:12px;
+  color:var(--muted); background:var(--chip); padding:5px 11px; border-radius:999px}
+.conn-pill.small{padding:4px 10px; font-size:11px}
+.away-pill{flex:none; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+  color:var(--amber-t); background:var(--amber-soft); padding:5px 11px; border-radius:999px;
+  border:1px solid color-mix(in srgb, var(--amber-t) 35%, transparent)}
+.away-pill.small{padding:4px 10px; font-size:11px}
+.away-pill .dot{width:7px; height:7px; border-radius:50%; background:var(--amber-t); animation:awayblink 1.6s infinite}
+@keyframes awayblink{50%{opacity:.25}}
+
+.door-card{background:var(--card); border:1px solid var(--line); border-radius:22px;
+  padding:18px 18px 16px; display:flex; flex-direction:column; align-items:center; gap:8px;
+  transition:background .3s}
+body[data-door=open] .door-card{background:var(--amber-soft); border-color:var(--open-line)}
+.door-art{height:clamp(64px,calc(var(--vh,7.6px) * 20),150px); aspect-ratio:190/150; max-width:100%}
+.door-art.small{height:clamp(60px,calc(var(--vh,5.2px) * 22),112px)}
+.door-art svg{width:100%; height:100%}
+.door-title{display:flex; align-items:center; gap:8px; font-size:28px; font-weight:700; color:var(--door)}
+.door-icon{width:24px; height:24px}
+.door-sub{font-size:13px; color:var(--muted); text-align:center}
+body[data-door=open] .door-sub{color:var(--open-sub)}
+.status{font-size:12px; color:var(--muted2); text-align:center; min-height:18px; white-space:pre-line}
+body[data-conn=error] .status{color:var(--bad-t)}
+
+/* أزرار */
+.primary{height:76px; border-radius:20px; background:var(--green); color:#fff; font-size:23px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; gap:12px; flex:none;
+  transition:background .2s, transform .05s, opacity .2s}
+.primary.close{background:var(--red)}
+.primary svg{width:26px; height:26px}
+.primary.cooling{opacity:.55}
+button:active:not(:disabled){transform:scale(.985)}
+.ctl{display:contents}
+.chip svg{display:none}
+.pair{display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:none}
+.soft{height:50px; border-radius:14px; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--red-soft); color:var(--red-t)}
+.soft.open{background:var(--green-soft); color:var(--green-t)}
+.soft.stop{background:var(--amber-soft); color:var(--amber-t)}
+.soft svg{width:17px; height:17px}
+.primary:hover:not(:disabled),.soft:hover:not(:disabled),.big:hover:not(:disabled),.tile:hover:not(:disabled),.wide-stop:hover:not(:disabled){filter:brightness(1.12)}
+
+.partial{display:flex; flex-direction:column; gap:9px}
+.row-head{display:flex; justify-content:space-between; font-size:13px; gap:8px}
+.chips{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.chip{height:46px; border:1px solid var(--outline); border-radius:12px; background:var(--outline-bg); color:var(--chip-fg);
+  font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px}
+.chip small{font-size:12px; font-weight:500; color:var(--muted)}
+.chip:hover:not(:disabled){background:var(--chip-hover)}
+.manual{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; color:var(--muted)}
+.box,.field input,.keys input{background:var(--field); color:var(--fg); border:1px solid var(--outline); border-radius:10px;
+  font-family:inherit; font-size:14px; padding:7px 10px; text-align:center; -webkit-user-select:text; user-select:text}
+.box{width:70px}
+
+/* ---------- أ: طولي ---------- */
+#main{flex-direction:column; gap:12px; padding:16px 20px 10px; overflow-y:auto}
+#main .door-card{flex:1 1 auto; justify-content:center; min-height:0}
+.lt640 #main .door-art{display:none} .lt640 #main .door-card{flex:none}
+.lt420 #wide .door-art{display:none}
+#main .bottom{margin-top:auto; display:flex; flex-direction:column; gap:10px}
+.iconnav{display:flex; justify-content:space-around; border-top:1px solid var(--nav-line); padding-top:10px}
+.iconnav button{display:flex; flex-direction:column; align-items:center; gap:4px; font-size:12px; color:var(--nav-fg); min-width:64px; padding:4px; border-radius:10px}
+.iconnav button:hover{color:var(--chip-fg); background:var(--chip)}
+
+/* ---------- ب: عريض ---------- */
+#wide{grid-template-columns:minmax(260px,330px) minmax(0,1fr); gap:18px; padding:18px}
+#wide .panel{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px;
+  display:flex; flex-direction:column; gap:12px; min-height:0; overflow:hidden}
+#wide .panel .brand h1{font-size:17px}
+#wide .panel .door-card{background:var(--bg); border-color:transparent; border-radius:16px; padding:14px}
+body[data-door=open] #wide .panel .door-card{background:var(--amber-soft)}
+#wide .door-title{font-size:24px}
+#wide .status{text-align:start}
+.recent{display:flex; flex-direction:column; gap:8px; font-size:12px; min-height:0}
+.recent ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; overflow:hidden}
+.recent li{display:flex; justify-content:space-between; gap:10px; color:var(--muted)}
+.recent li.fail{color:var(--bad-t)}
+.recent li span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.recent li span:last-child{white-space:nowrap; color:var(--muted2)}
+.recent .empty{color:var(--muted2)}
+.controls{display:flex; flex-direction:column; gap:12px; min-width:0}
+.controls-head{display:flex; justify-content:flex-end}
+.big-pair{display:grid; grid-template-columns:1fr 1fr; gap:12px; flex:1 1 auto; min-height:110px; max-height:200px}
+.big{border-radius:20px; color:#fff; font-size:24px; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px}
+.big svg{width:30px; height:30px}
+.big.open{background:var(--green)} .big.close{background:var(--red)}
+kbd{font-family:inherit; font-size:11px; font-weight:600; color:#fff; background:rgba(0,0,0,.28); padding:2px 8px; border-radius:6px; direction:ltr}
+kbd:empty{display:none}
+.wide-stop{height:52px; border-radius:16px; background:var(--amber); color:#fff; font-size:17px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; flex:none}
+.wide-stop svg{width:16px; height:16px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px}
+#wide .chip{background:var(--blue); border-color:var(--blue); color:#fff}
+#wide .chip small{color:#dfe9ff}
+#wide .chip:hover:not(:disabled){background:#3a7cf0}
+.textnav{margin-top:auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.textnav button{height:40px; background:var(--chip); border-radius:12px; font-size:13px; color:var(--nav-fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 6px}
+.textnav button:hover{color:var(--chip-fg); background:var(--chip-hover)}
+
+/* ---------- ج: مصغّر ---------- */
+#mini{flex-direction:column; gap:10px; padding:14px}
+.state-badge{width:40px; height:40px; border-radius:12px; background:var(--door-soft); color:var(--door); display:grid; place-items:center; flex:none}
+.state-badge svg{width:22px; height:22px}
+.titles{display:flex; flex-direction:column; min-width:0}
+.door-color{color:var(--door); font-size:20px !important}
+.titles .muted{font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; flex:1 1 auto; min-height:64px; max-height:110px}
+.tile{border-radius:14px; color:#fff; font-size:16px; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px}
+.tile.open{background:var(--green)} .tile.stop{background:var(--amber)} .tile.close{background:var(--red)}
+.compact .row-head{display:none}
+.compact .chip{height:42px; font-size:14px}
+.compact .chip small{display:none}
+.mini-foot{margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:11px; color:var(--muted2)}
+.mini-foot .conn{display:flex; align-items:center; gap:6px; white-space:nowrap}
+.ellipsis{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
+
+/* ---------- النوافذ الداخلية ---------- */
+.overlay{position:fixed; inset:0; background:rgba(5,9,18,.72); display:flex; align-items:center; justify-content:center; padding:12px; z-index:10}
+.modal{background:var(--modal); border:1px solid var(--line); border-radius:18px; padding:18px; width:min(420px,100%);
+  max-height:100%; overflow-y:auto; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h2{font-size:18px}
+.modal p{margin:0; line-height:1.6}
+.modal .warn{color:var(--amber-t)} .modal .danger{color:var(--bad-t)}
+.pre{white-space:pre-line; direction:auto}
+.actions{display:flex; gap:8px; margin-top:6px}
+.actions .btn{flex:1}
+.btn{height:42px; border-radius:12px; font-size:14px; font-weight:700; padding:0 12px; color:#fff}
+.btn.green{background:var(--green)} .btn.red{background:var(--red)} .btn.amber{background:var(--amber)}
+.btn.blue{background:var(--blue)} .btn.ghost{background:var(--chip); color:var(--label)}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.field{display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted)}
+.field input{text-align:start}
+.field.inline{flex-direction:row; align-items:center; justify-content:space-between}
+.field.inline input{width:84px; text-align:center}
+.field select{background:var(--field); color:var(--fg); border:1px solid var(--outline); border-radius:10px;
+  font-family:inherit; font-size:14px; padding:7px 10px; min-width:0}
+/* نافذة الإعدادات المستقلة: النموذج يملأ النافذة */
+body[data-page=settings]{overflow:auto}
+body[data-page=settings] .layout{display:none !important}
+body[data-page=settings] .overlay{position:static; background:none; padding:0; display:block; min-height:100%}
+body[data-page=settings] #m-settings{width:100%; max-width:none; max-height:none; border:0; border-radius:0; box-shadow:none; background:var(--bg); padding:16px 18px}
+body[data-page=settings] #m-settings .actions:last-child{position:sticky; bottom:0; background:var(--bg); padding:10px 0 4px; margin:0}
+.ok{color:var(--green-t); margin:0; font-size:13px}
+fieldset{border:1px solid var(--line); border-radius:12px; margin:0; padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+legend{padding:0 6px; color:var(--label); font-weight:600; font-size:13px}
+.keys span{white-space:nowrap}
+.keys{display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; font-size:13px}
+.keys input{direction:ltr; min-width:0; width:100%}
+.toggles label{display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer}
+.toggles input{width:16px; height:16px; accent-color:var(--green)}
+.hint{font-size:11.5px; color:var(--muted2); margin:0}
+.error{color:var(--bad-t); margin:0; font-size:13px}
+.steps{margin:0; padding-inline-start:20px; color:var(--muted); line-height:1.8}
+.note{color:var(--amber-t)}
+.note:empty{display:none}
+.timer{font-size:15px; font-weight:700; text-align:center; color:var(--muted); min-height:24px}
+.timer.running{font-size:44px; color:var(--fg); font-variant-numeric:tabular-nums}
+
+/* ---------- مساحات قصيرة: نضغط المسافات بدل ما يصير تمرير ---------- */
+.lt660 #main{gap:8px; padding-top:12px}
+.lt660 #main .primary{height:58px; font-size:20px; border-radius:16px}
+.lt660 #main .soft{height:42px}
+.lt660 #main .chip{height:40px}
+.lt660 #main .door-card{padding:10px 14px}
+.lt660 #main .door-title{font-size:22px}
+.lt660 #main .bottom{gap:6px}
+.lt660 #main .iconnav{padding-top:6px}
+.lt500 #wide{gap:12px; padding:12px}
+.lt500 #wide .controls{gap:8px}
+.lt500 #wide .panel{padding:12px; gap:8px}
+.lt500 .big-pair{min-height:76px}
+.lt500 .big{font-size:20px; gap:2px}
+.lt500 .big svg{width:24px; height:24px}
+.lt500 .wide-stop{height:42px; font-size:15px}
+.lt500 #wide .card{padding:8px 12px}
+.lt500 #wide .partial{gap:6px}
+.lt500 #wide .chip{height:38px}
+.lt500 .textnav button{height:34px}
+
+/* ---------- الكاميرا ---------- */
+.slot-cam{width:100%}
+.slot-cam:empty,.cam[hidden]{display:none}
+.has-cam .door-card .door-art{display:none}
+.cam{position:relative; width:100%}
+.cam-view{position:relative; display:block; width:100%; height:clamp(120px,calc(var(--vh,7.6px) * 30),420px);
+  border-radius:14px; overflow:hidden; background:#05080f; border:1px solid var(--line); padding:0; cursor:pointer}
+#wide .cam-view{height:clamp(110px,calc(var(--vh,5.2px) * 40),520px)}
+.lt640 #main .cam-view{height:clamp(110px,calc(var(--vh,7.6px) * 26),300px)}
+.lt500 .cam-view{height:clamp(96px,calc(var(--vh,5px) * 28),220px)}
+.cam-view img{width:100%; height:100%; object-fit:contain; display:block}
+.cam-view img:not([src]){visibility:hidden}
+.cam-msg{position:absolute; inset:0; display:grid; place-items:center; padding:12px; text-align:center;
+  font-size:13px; color:var(--muted); background:rgba(5,8,15,.72); white-space:pre-line}
+.cam-msg:empty{display:none}
+.cam[data-state=error] .cam-msg,.cam[data-state=auth] .cam-msg{color:var(--amber-t)}
+.cam-badge{position:absolute; bottom:8px; inset-inline-start:8px; font-size:11px; color:#dfe7f5;
+  background:rgba(5,8,15,.7); padding:3px 9px; border-radius:999px; pointer-events:none}
+.cam.live .cam-badge{color:#fff; background:rgba(192,57,43,.88)}
+.cam-tools{position:absolute; top:8px; inset-inline-end:8px; display:flex; gap:6px}
+.cam-tools button{width:30px; height:30px; border-radius:9px; background:rgba(5,8,15,.65); color:#dfe7f5;
+  display:grid; place-items:center}
+.cam-tools button:hover{background:rgba(5,8,15,.9)}
+.cam-tools svg{width:16px; height:16px}
+.cam.live [data-camtool=refresh]{display:none}
+.has-cam #wide{grid-template-columns:minmax(300px,1fr) minmax(300px,1fr)}
+/* تكبير الكاميرا لكامل النافذة */
+.cam-full .cam.on{position:fixed; inset:0; z-index:40; background:#000; padding:0}
+.cam-full .cam.on .cam-view{height:100%; border-radius:0; border:0}
+.check{display:flex; align-items:center; gap:8px; font-size:14px; margin-bottom:6px}
+.camera-set .field.inline input:not(.port){width:min(190px,55%); text-align:left}
+.camera-set .field.inline select{width:min(190px,55%)}
+/* الطولي: الكاميرا تاخذ المساحة الباقية بدل طول ثابت، فما تطلع برا البطاقة */
+.has-cam #main .door-card{justify-content:flex-start; padding:12px 12px 14px}
+.has-cam #main .slot-cam{flex:1 1 auto; min-height:0; display:flex}
+.has-cam #main .cam{flex:1 1 auto; display:flex; flex-direction:column; gap:6px; min-height:0}
+.has-cam #main .cam-view{flex:1 1 auto; height:auto; min-height:90px; max-height:460px}
+.has-cam.lt640 #main .door-card{flex:1 1 auto}
+/* العريض: الكاميرا تاخذ المساحة الباقية، وآخر العمليات 3 بس */
+.has-cam #wide .panel .door-card{flex:1 1 auto; min-height:0; justify-content:flex-start}
+.has-cam #wide .slot-cam{flex:1 1 auto; min-height:0; display:flex}
+.has-cam #wide .cam{flex:1 1 auto; display:flex; flex-direction:column; gap:6px; min-height:0}
+.has-cam #wide .cam-view{flex:1 1 auto; height:auto; min-height:90px; max-height:620px}
+.has-cam #wide .recent{flex:none}
+.has-cam #wide .recent li:nth-child(n+4){display:none}
+.has-cam.lt500 #wide .recent{display:none}
+
+/* التنقل بين الكاميرات */
+.cam-tabs{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; flex:none}
+.cam-tabs[hidden]{display:none}
+.cam-tabs::-webkit-scrollbar{display:none}
+.cam-tab{flex:none; height:30px; padding:0 12px; border-radius:999px; background:var(--chip); color:var(--muted);
+  font-size:12px; font-weight:600; white-space:nowrap; max-width:150px; overflow:hidden; text-overflow:ellipsis}
+.cam-tab:hover{color:var(--fg)}
+.cam-tab.active{background:var(--blue); color:#fff}
+.cam-tab.live::before{content:"● "; color:#ff8a80}
+.cam-tab.bad:not(.active){color:var(--amber-t)}
+.cam-tabs:not([hidden]) ~ .cam-tools{top:44px}
+.cam-full .cam.on .cam-tabs{position:absolute; top:8px; inset-inline-start:8px; z-index:2; max-width:70%}
+.cam-full .cam.on .cam-tabs ~ .cam-tools{top:8px}
+/* قائمة الكاميرات في الإعدادات */
+.cam-list{display:flex; flex-direction:column; gap:10px; margin-bottom:10px}
+.cam-item{border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; background:var(--bg)}
+.cam-item:has([data-k=enabled]:not(:checked)) .field{opacity:.55}
+.cam-item-head{display:flex; align-items:center; gap:8px}
+.cam-name{flex:1; min-width:0; background:var(--field); color:var(--fg); border:1px solid var(--outline); border-radius:10px; height:34px; padding:0 10px; font:inherit; font-weight:600}
+.cam-del{width:32px; height:32px; border-radius:9px; background:var(--red-soft); color:var(--red-t); flex:none}
+.add-cam{width:100%}
+.switch{position:relative; width:40px; height:22px; flex:none; cursor:pointer}
+.switch input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer}
+.switch span{position:absolute; inset:0; border-radius:999px; background:var(--track); transition:background .2s}
+.switch span::after{content:""; position:absolute; top:3px; inset-inline-start:3px; width:16px; height:16px; border-radius:50%; background:var(--knob); transition:transform .2s}
+.switch input:checked + span{background:var(--green)}
+.switch input:checked + span::after{transform:translateX(-18px)}
+.switch input:focus-visible + span{outline:2px solid var(--blue); outline-offset:2px}
+/* الأزرار فوق الصورة نفسها عشان ما تاخذ من طول الفيديو */
+.cam-tabs{position:absolute; top:8px; inset-inline-start:8px; z-index:2; max-width:calc(100% - 92px)}
+.cam-tab{background:rgba(5,8,15,.72); color:#dfe7f5; height:28px}
+.cam-tabs:not([hidden]) ~ .cam-tools{top:8px}
+
+/* ---------- د: الكاميرات ---------- */
+#grid{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr)); grid-auto-rows:minmax(0,1fr);
+  gap:6px; padding:6px; background:#05070c; position:relative}
+.gpanel{background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+  display:flex; flex-direction:column; gap:10px; min-height:0; overflow:hidden}
+.gpanel .brand h1{font-size:17px}
+.gpanel-head-end{display:flex; align-items:center; gap:8px}
+.gdoor{display:flex; align-items:center; gap:12px; background:var(--door-soft); border-radius:14px; padding:10px 12px}
+.gdoor .state-badge{width:44px; height:44px}
+.gdoor .door-title{font-size:22px; justify-content:flex-start}
+.gdoor .door-sub{text-align:start; font-size:12px}
+.gbtns{display:flex; gap:8px}
+.gbtn{flex:1; min-width:0; height:40px; border-radius:11px; color:#fff; font-size:14px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap}
+.gbtn svg{width:16px; height:16px; flex:none}
+.gbtn kbd{font:500 10px inherit; font-family:inherit; background:rgba(0,0,0,.22); padding:1px 6px; border-radius:5px}
+.gbtn kbd:empty{display:none}
+.gbtn.open{background:var(--green)} .gbtn.stop{background:var(--amber)} .gbtn.close{background:var(--red)}
+.gpanel .partial .chip{height:34px}
+.gpanel .status{text-align:start}
+.gnav{margin-top:auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+.gnav button{height:34px; border-radius:9px; background:var(--chip); color:var(--nav-fg); font-size:12px;
+  display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; overflow:hidden}
+.gnav button:hover{color:var(--chip-fg)}
+.gnav svg{width:15px; height:15px; flex:none}
+.grid-empty{grid-column:span calc(var(--cols,2) - 1); align-self:center; text-align:center; color:var(--muted)}
+/* مربع الكاميرا */
+.tile{position:relative; border-radius:12px; overflow:hidden; background:#000; border:1px solid var(--tile-line);
+  min-height:0; cursor:pointer; user-select:none}
+.zoom-box{position:absolute; inset:0; overflow:hidden}
+.zoom-box img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transform-origin:0 0;
+  will-change:transform}
+.zoom-box img:not([src]){visibility:hidden}
+.tile.zoomed{cursor:grab} .tile.dragging{cursor:grabbing}
+.tile .cam-msg{position:absolute; inset:0}
+.tile-bar{position:absolute; top:0; inset-inline:0; display:flex; justify-content:space-between; align-items:center;
+  gap:8px; padding:7px 10px; background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,0)); pointer-events:none}
+.tile-name{font-size:13px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tile-state{font-size:11px; padding:2px 9px; border-radius:999px; background:rgba(0,0,0,.6); color:#cfd8ea; white-space:nowrap}
+.tile.live .tile-state{background:rgba(192,57,43,.9); color:#fff}
+.tile[data-state=error] .tile-state,.tile[data-state=auth] .tile-state{color:var(--amber-t)}
+.tile-hint{position:absolute; bottom:8px; inset-inline-start:10px; font-size:11px; color:#dfe7f5;
+  background:rgba(0,0,0,.6); padding:3px 9px; border-radius:999px; pointer-events:none; opacity:0; transition:opacity .2s}
+.tile:hover .tile-hint{opacity:1}
+.tile-hint:empty{display:none}
+.zoom-level{position:absolute; top:34px; inset-inline-end:10px; font-size:12px; font-weight:700; color:#fff;
+  background:rgba(47,111,219,.9); padding:2px 9px; border-radius:999px; cursor:pointer}
+.zoom-level[hidden]{display:none}
+.tile-tools{position:absolute; bottom:8px; inset-inline-end:10px; display:flex; gap:6px}
+.tile-tools button{width:28px; height:28px; border-radius:8px; background:rgba(0,0,0,.6); color:#dfe7f5; display:grid; place-items:center}
+.tile-tools button:hover{background:rgba(0,0,0,.85)}
+.tile-tools svg{width:15px; height:15px}
+.tile.live [data-tiletool=refresh]{display:none}
+.tile.full{position:fixed; inset:0; z-index:40; border-radius:0; border:0}
+/* الزوم في الطولي والعريض كمان */
+.cam-view .zoom-box{border-radius:inherit}
+/* لوحة التحكم: المساحة الزايدة تكبّر بطاقة الباب والأزرار بدل ما تبقى فاضية،
+   ولو ما كفت المساحة تختفي العناصر بالترتيب (app.js: fitPanel). أزرار الفتح الجزئي آخر شي */
+.gpanel{container-type:size}
+#grid .partial .row-head{display:none}
+.gpanel > *{flex:none}
+.gpanel .gdoor{flex:1 1 0; min-height:62px; max-height:140px}
+.gpanel .gbtns{flex:1 1 0; min-height:40px; max-height:86px}
+.gpanel .gbtn{height:auto; font-size:15px}
+.gpanel .slot-partial{flex:1 1 auto; display:flex}
+.gpanel .slot-partial .partial{flex:1}
+.gpanel .slot-partial .chips{flex:1 1 0; min-height:34px; max-height:64px}
+.gpanel .slot-partial .manual{flex:none}
+.gpanel .partial .chip{height:auto; min-height:34px; font-size:15px}
+.gpanel .gnav{flex:none}
+.gnav button{height:auto; min-height:48px; padding:6px 2px; flex-direction:column; gap:3px; line-height:1.2}
+.gnav svg{width:17px; height:17px}
+.gpanel.f-sub .door-sub, .gpanel.f-sub .manual,
+.gpanel.f-partial .slot-partial,
+.gpanel.f-nav .gnav{display:none}
+.gpanel.f-sub .gdoor{min-height:48px}
+.gpanel.f-sub .gdoor .state-badge{width:34px; height:34px}
+.gpanel.f-small .gnav button{min-height:40px; font-size:11px}
+.gpanel.f-small .gbtn, .gpanel.f-small .partial .chip{font-size:13px}
+/* مكان ضيق: حالة الباب تصغر وتبقى ظاهرة */
+.gpanel.f-door .gdoor{flex:none; min-height:0; padding:6px 10px; gap:8px}
+.gpanel.f-door .gdoor .state-badge{width:28px; height:28px}
+.gpanel.f-door .gdoor .door-title{font-size:16px}
+body[data-theme=remote] .gpanel.f-small .gbtns{min-height:60px}
+body[data-theme=remote] .gpanel.f-door .gbtns{min-height:52px}
+@container (max-width:430px){
+  .gpanel .conn-pill span:last-child{display:none}
+  .gbtn kbd{display:none}
+  .gnav button{font-size:11px}
+}
+@container (max-width:330px){
+  .gpanel .modes button{width:24px}
+  .gpanel .brand h1{font-size:15px}
+  .gnav button{font-size:10px}
+}
+
+/* البث برسم مباشر: البرنامج يرسم فوق المربع، والصورة الثابتة تحته ما لها داعي تبين */
+.nlive .zoom-box img{visibility:hidden}
+.nlive .zoom-level{display:none}
+
+.check-line{display:flex; align-items:center; gap:8px; margin:6px 0 2px; cursor:pointer}
+.check-line input{width:18px; height:18px; accent-color:var(--blue)}
+
+/* ================= الثيمات =================
+   body[data-theme=...]: ليلي (الأصلي) / ريموت / مفاتيح.
+   الثيم يغيّر شكل أزرار الفتح والإيقاف والقفل، وإطار الكاميرات، والأيقونات (من app.js). */
+.door-art svg .da-roof{stroke:var(--da-roof)} .door-art svg .da-frame{fill:var(--da-frame); stroke:var(--da-roof)}
+.door-art svg .da-slat{fill:var(--da-slat)} .door-art svg .da-gap{fill:var(--da-gap)} .door-art svg .da-light{fill:var(--da-light)}
+body{--da-roof:#3a4d78; --da-frame:#1b2846; --da-slat:#cfdcf2; --da-gap:#3b2a12; --da-light:#ffd166}
+body[data-door=open]{--da-roof:#7a5626; --da-frame:#1a1208; --da-slat:#ffd9a3}
+body[data-door=unknown]{--da-roof:#34405a; --da-frame:#161e30; --da-slat:#5a6782}
+
+/* ---------- 1 · ريموت القراج: أزرار دائرية بارزة ---------- */
+body[data-theme=remote]{
+  --bg:#16181c; --card:#1f2227; --line:#2c3037; --chip:#262a31; --field:#14161a; --fg:#eef1f5; --muted:#9aa3b0; --muted2:#8a93a0;
+  --green:#1f9d6b; --green-t:#4ee6a5; --green-soft:#16271f; --red:#c0392b; --red-t:#ff8a80; --red-soft:#2a1715;
+  --amber:#d48a12; --amber-t:#ffc45c; --amber-soft:#2a2112; --blue:#4a8cff; --outline:#353a42; --outline-bg:#22252b; --door-soft:#1c1f24;
+  --label:#d5dbe4; --mode-on:#3a3f47; --open-line:#4a3a1c; --open-sub:#e0c08a; --chip-fg:#e3e7ee; --chip-hover:#2e333a;
+  --nav-line:#2c3037; --nav-fg:#c3cad5; --track:#353a42; --knob:#e3e7ee; --tile-line:#2a2e35; --modal:#1c1f24;
+  --da-roof:#4a505a; --da-frame:#1d2025; --da-slat:#cfd6e2; --da-light:#3ddc97;
+  background:radial-gradient(circle at 50% 0,#2b2f36,#121418 70%) fixed}
+body[data-theme=remote] .primary,
+body[data-theme=remote] .soft.stop,
+body[data-theme=remote] .soft[data-secondary],
+body[data-theme=remote] .big,
+body[data-theme=remote] .wide-stop,
+body[data-theme=remote] .gbtn,
+body[data-theme=remote] button.tile{border-radius:50% !important; aspect-ratio:1; color:#fff; border:0; flex-direction:column; gap:2px; box-shadow:inset 0 -6px 0 #0005,inset 0 3px 0 #ffffff40,0 6px 12px #0007; transition:transform .08s,box-shadow .08s}
+body[data-theme=remote] .primary:active:not(:disabled),
+body[data-theme=remote] .soft.stop:active:not(:disabled),
+body[data-theme=remote] .soft[data-secondary]:active:not(:disabled),
+body[data-theme=remote] .big:active:not(:disabled),
+body[data-theme=remote] .wide-stop:active:not(:disabled),
+body[data-theme=remote] .gbtn:active:not(:disabled),
+body[data-theme=remote] button.tile:active:not(:disabled){transform:translateY(2px); box-shadow:inset 0 -2px 0 #0005,inset 0 2px 0 #ffffff30,0 2px 5px #0007}
+body[data-theme=remote] .primary:not(.close),
+body[data-theme=remote] .soft[data-secondary].open,
+body[data-theme=remote] .big.open,
+body[data-theme=remote] .gbtn.open,
+body[data-theme=remote] button.tile.open{background:radial-gradient(circle at 40% 30%,#4ee6a5,#16824f)}
+body[data-theme=remote] .primary.close,
+body[data-theme=remote] .soft[data-secondary]:not(.open),
+body[data-theme=remote] .big.close,
+body[data-theme=remote] .gbtn.close,
+body[data-theme=remote] button.tile.close{background:radial-gradient(circle at 40% 30%,#ff7a6b,#a32418)}
+body[data-theme=remote] .soft.stop,
+body[data-theme=remote] .wide-stop,
+body[data-theme=remote] .gbtn.stop,
+body[data-theme=remote] button.tile.stop{background:radial-gradient(circle at 40% 30%,#ffc45c,#b86a00)}
+body[data-theme=remote] #main .primary{width:clamp(72px,min(30vw,14vh),112px); height:auto; align-self:center; font-size:16px; flex:none}
+body[data-theme=remote] #main .pair{display:flex; justify-content:center; align-items:center; gap:26px}
+body[data-theme=remote] #main .soft{width:clamp(52px,9.5vh,70px); height:auto; font-size:13px}
+body[data-theme=remote] #main .soft.stop{width:clamp(44px,8vh,58px); font-size:12px}
+body[data-theme=remote] .big-pair{display:flex; justify-content:center; align-items:center; gap:28px; container-type:size; min-height:110px}
+body[data-theme=remote] .big{height:min(100cqh,44cqw); width:auto; flex:none; font-size:18px}
+body[data-theme=remote] .wide-stop{border-radius:999px !important; aspect-ratio:auto; flex-direction:row; align-self:center; width:min(260px,100%)}
+body[data-theme=remote] .gpanel .gbtns{justify-content:center; align-items:center; gap:18px; container-type:size; min-height:78px; max-height:130px}
+body[data-theme=remote] .gbtn{height:min(100cqh,30cqw,104px); width:auto; flex:none; font-size:12px; padding:0}
+body[data-theme=remote] .gbtn.stop{height:min(78cqh,23cqw,80px)}
+body[data-theme=remote] .gbtn kbd,body[data-theme=remote] .big kbd{display:none}
+body[data-theme=remote] .trio{container-type:size; min-height:70px; justify-items:center; align-items:center}
+body[data-theme=remote] button.tile{height:min(100cqh,31cqw); width:auto; font-size:13px}
+body[data-theme=remote] button.tile.stop{height:min(78cqh,24cqw)}
+body[data-theme=remote] .chip{border-radius:999px; background:#2a2e35; border-color:#33373f; box-shadow:inset 0 -3px 0 #0006}
+body[data-theme=remote] #wide .chip{background:#2a2e35; border-color:#33373f; color:#e3e7ee}
+body[data-theme=remote] #wide .chip small{color:#9aa3b0}
+body[data-theme=remote] :is(.card,.door-card,.gpanel){background:linear-gradient(160deg,#2a2e35,#1b1e23); border-color:#33373f;
+  box-shadow:inset 0 1px 0 #ffffff1a,0 10px 24px #0006}
+body[data-theme=remote][data-door=open] .door-card{background:var(--amber-soft)}
+body[data-theme=remote] :is(.cam-view,section.tile){border:5px solid #2a2e35; border-radius:12px; box-shadow:inset 0 0 0 1px #000,0 6px 14px #0008}
+body[data-theme=remote] .tile.live .tile-state,body[data-theme=remote] .cam.live .cam-badge{background:#d92b2b; color:#fff}
+body[data-theme=remote] #grid{background:transparent}
+body[data-theme=remote] .logo{filter:drop-shadow(0 0 4px #3ddc9766)}
+
+/* اختيار الثيم في الإعدادات */
+.theme-pick{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:4px}
+.theme-pick label{display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; font-size:12px; color:var(--label); position:relative}
+.theme-pick input{position:absolute; opacity:0; pointer-events:none}
+.theme-pick i{display:block; width:100%; height:38px; border-radius:10px; border:2px solid var(--line); transition:transform .15s}
+.theme-pick label:hover i{transform:translateY(-2px)}
+.theme-pick input:checked + i{border-color:var(--blue); box-shadow:0 0 0 2px var(--blue)}
+.theme-pick input:focus-visible + i{outline:2px solid #7aa7ff; outline-offset:2px}
+[data-th=night] i{background:linear-gradient(135deg,#0d1424,#141d33 55%,#1f9d6b)}
+[data-th=remote] i{background:radial-gradient(circle at 30% 50%,#4ee6a5 0 7px,transparent 8px),radial-gradient(circle at 52% 50%,#ffc45c 0 5px,transparent 6px),radial-gradient(circle at 72% 50%,#ff7a6b 0 7px,transparent 8px),linear-gradient(160deg,#3a3f47,#1d2025)}
+
+/* على الأزرار الملونة: الأيقونة بلون النص (التدرج يضيع على الأخضر والأحمر) */
+:is(.primary,.big,.gbtn,.tile,.wide-stop,.cam-tab.active,.btn.blue,#wide .chip){--ip:currentColor}
+
+/* وضع الكاميرات: حالة الباب يمين والأزرار يسارها في صف واحد */
+.gpanel .grow{display:flex; gap:10px; flex:3 1 0; min-height:62px; max-height:130px; min-width:0}
+body[data-theme=remote] .gpanel .grow{max-height:190px}
+.gpanel .grow .gdoor{flex:1 1 0; min-width:0; max-height:none; min-height:0}
+.gpanel .grow .gbtns{flex:1.5 1 0; min-width:0; max-height:none; min-height:0}
+.gpanel .grow .gdoor .door-title{font-size:19px}
+.gpanel .grow .gdoor .door-title,.gpanel .grow .gdoor .door-sub{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.gpanel .grow .gdoor > div{min-width:0}
+.gpanel .grow .gbtn kbd{display:none}
+.gpanel.f-door .grow{min-height:48px}
+body[data-theme=remote] .gpanel .grow .gbtns{min-height:0; max-height:none; gap:10px}
+body[data-theme=remote] .gpanel .grow .gbtn{height:min(100cqh,30cqw,116px)}
+body[data-theme=remote] .gpanel .grow .gbtn.stop{height:min(80cqh,24cqw,90px)}
+body[data-theme=remote] .gpanel .grow{min-height:84px}
+body[data-theme=remote] .gpanel.f-door .grow{min-height:66px}
+/* لوحة ضيقة: نرجع للترتيب العمودي (الحالة فوق والأزرار تحتها) */
+@container (max-width:420px){
+  .gpanel .grow{display:contents}
+  .gpanel .grow .gdoor{flex:1 1 0; min-height:62px; max-height:140px}
+  .gpanel .grow .gbtns{flex:1 1 0; min-height:40px; max-height:86px}
+  .gpanel.f-door .grow .gdoor{flex:none; min-height:0}
+  body[data-theme=remote] .gpanel .grow .gbtns{min-height:64px; max-height:120px}
+  body[data-theme=remote] .gpanel.f-door .grow .gbtns{min-height:48px}
+}
+.gpanel .grow ~ .slot-partial{flex:1 1 0; min-height:42px; display:flex; flex-direction:column; justify-content:center}
+.gpanel .grow ~ .slot-partial .chip{height:clamp(34px,13cqh,70px)}
+
+/* تسجيل الفيديو */
+.rec-btn{color:#ff5a5a !important}
+.rec-btn[hidden]{display:none !important}
+.recording .rec-btn{background:#d62a2a !important; color:#fff !important; animation:recblink 1.2s infinite}
+.recording [data-cam-badge], .recording [data-tile-state]{color:#ff6b6b !important; font-weight:700}
+@keyframes recblink{50%{opacity:.55}}
+
+/* ---------- الليلي: بطاقات (الألوان نفسها، الشكل بس) ---------- */
+body[data-theme=night] #main .ctl{display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:10px; flex:none;
+  height:clamp(92px,16vh,132px)}
+body[data-theme=night] #main .ctl .pair{display:contents}
+body[data-theme=night] #main .primary{height:auto; flex-direction:column; gap:6px; font-size:19px; border-radius:18px}
+body[data-theme=night] #main .primary svg{width:clamp(30px,5.5vh,46px); height:clamp(30px,5.5vh,46px)}
+body[data-theme=night] #main .soft{height:auto; flex-direction:column; gap:6px; font-size:15px; font-weight:700; border-radius:18px}
+body[data-theme=night] #main .soft svg{width:clamp(26px,4.6vh,38px); height:clamp(26px,4.6vh,38px)}
+body[data-theme=night] .big{border-radius:18px; gap:8px}
+body[data-theme=night] .big svg{width:clamp(34px,7vh,52px); height:clamp(34px,7vh,52px)}
+body[data-theme=night] .big.close{background:var(--red-soft); color:var(--red-t)}
+body[data-theme=night] .wide-stop{background:var(--amber-soft); color:var(--amber-t); border-radius:18px}
+body[data-theme=night] .wide-stop svg{width:24px; height:24px}
+body[data-theme=night] button.tile{border-radius:16px; gap:4px}
+body[data-theme=night] button.tile svg{width:clamp(22px,30cqh,36px); height:clamp(22px,30cqh,36px)}
+body[data-theme=night] .trio{container-type:size}
+body[data-theme=night] button.tile.stop,body[data-theme=night] .gbtn.stop{background:var(--amber-soft); color:var(--amber-t)}
+body[data-theme=night] button.tile.close,body[data-theme=night] .gbtn.close{background:var(--red-soft); color:var(--red-t)}
+body[data-theme=night] :is(button.tile,.gbtn,.big).close kbd,body[data-theme=night] :is(button.tile,.gbtn).stop kbd,
+body[data-theme=night] .wide-stop kbd{color:inherit; background:rgba(255,255,255,.08)}
+body[data-theme=night] .gpanel .gbtns{container-type:size}
+body[data-theme=night] .gpanel .gbtn{flex-direction:column; gap:3px; border-radius:14px}
+body[data-theme=night] .gpanel .gbtn.open{flex:1.3}
+body[data-theme=night] .gpanel .gbtn svg{width:clamp(16px,38cqh,34px); height:clamp(16px,38cqh,34px)}
+@container (max-height:54px){ body[data-theme=night] .gpanel .gbtn{flex-direction:row} }
+body[data-theme=night] .chip svg{display:block; width:17px; height:17px; color:#7aa7ff}
+body[data-theme=night] #wide .chip svg{color:#fff}
+body[data-theme=night] .chip{border-radius:14px}
+
+/* «جاهز · آخر أمر» جنب «متصل» */
+.conn-row{display:flex; align-items:center; gap:10px; min-width:0; flex:none}
+.conn-row .conn-pill{flex:none}
+:is(.conn-row,.gpanel-head-end) .status{flex:1 1 auto; min-width:0; min-height:0; text-align:start;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.gpanel .top{gap:12px}
+.gpanel .top .brand{flex:none}
+.gpanel-head-end{flex:1 1 auto; min-width:0; justify-content:flex-end}
+.gpanel-head-end .status{text-align:end}
+.gpanel-head-end > :not(.status){flex:none}
+@container (max-width:430px){ .gpanel-head-end .status{display:none} }
+
+/* الليلي في وضع الكاميرات: مثل التصميم (يعبّي اللوحة، ربع/نصف بأيقونة فوق، تنقل بسيط) */
+body[data-theme=night] .gpanel .grow{flex:3 1 0; max-height:240px}
+body[data-theme=night] .gpanel .grow ~ .slot-partial{flex:1.6 1 0; max-height:120px}
+body[data-theme=night] .gpanel .slot-partial .chips{max-height:none; height:100%}
+body[data-theme=night] .gpanel .grow ~ .slot-partial .chip{height:100%; min-height:38px; flex-direction:column; gap:4px; border-radius:16px}
+body[data-theme=night] .gpanel .chip svg{width:clamp(16px,6cqh,26px); height:clamp(16px,6cqh,26px)}
+body[data-theme=night] .gpanel .gnav{display:flex; justify-content:space-around; gap:4px; border-top:1px solid var(--nav-line); padding-top:6px}
+body[data-theme=night] .gpanel .gnav button{background:none; flex-direction:row; gap:7px; min-height:34px; font-size:13px; padding:4px 8px}
+body[data-theme=night] .gpanel .gnav button:hover{background:var(--chip)}
+body[data-theme=night] .gpanel .gnav svg{width:19px; height:19px}
+body[data-theme=night] .gdoor .state-badge{background:none}
+body[data-theme=night] .gpanel .grow .gdoor .state-badge{width:clamp(34px,14cqh,58px); height:clamp(34px,14cqh,58px)}
+body[data-theme=night] .gpanel .grow .gdoor .state-badge svg{width:100%; height:100%}
+body[data-theme=night][data-conn=ready] .gpanel .conn-pill{background:var(--green-soft); color:var(--green-t)}
+body[data-theme=night] .gpanel.f-nav .gnav{display:none}
+body[data-theme=night] .gpanel .grow .gbtn svg{width:clamp(18px,30cqh,46px); height:clamp(18px,30cqh,46px)}
+body[data-theme=night] .gpanel .grow .gbtn{font-size:clamp(13px,12cqh,18px); gap:clamp(2px,5cqh,8px)}
+body[data-theme=night] .gpanel .grow ~ .slot-partial .chip{font-size:16px; font-weight:700}
+body[data-theme=night] .gpanel .grow .gdoor .door-title{font-size:22px}
+body[data-theme=night] .gpanel .grow .gbtn svg{width:clamp(18px,36cqh,58px); height:clamp(18px,36cqh,58px)}
+body[data-theme=night] .gpanel .grow .gbtn{font-size:clamp(13px,13cqh,20px)}
+body[data-theme=night] .gpanel .grow .gdoor .door-sub{white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+body[data-theme=night] .gpanel.f-sub .door-sub{display:none}
+.gpanel.f-partial .grow ~ .slot-partial{display:none}
+body[data-theme=night] .gpanel.f-door .grow .gdoor .state-badge{width:28px; height:28px}
+body[data-theme=night] .gpanel.f-door .grow .gdoor .door-title{font-size:16px}
+:is(.conn-row,.gpanel-head-end) .status.dup{visibility:hidden}
+/* ربع/نصف/75% في وضع الكاميرات: مثل التصميم، الأيقونة جنب الكلمة */
+body[data-theme=night] .gpanel .grow ~ .slot-partial{flex:1 1 0; max-height:64px}
+body[data-theme=night] .gpanel .grow ~ .slot-partial .chip{flex-direction:row; gap:8px; border-radius:14px; font-size:16px}
+body[data-theme=night] .gpanel .chip svg{width:22px; height:22px}
+body[data-theme=night] .gpanel .grow{max-height:280px}
+.chip small{white-space:nowrap}
+html[dir=ltr] .switch input:checked + span::after{transform:translateX(18px)}
