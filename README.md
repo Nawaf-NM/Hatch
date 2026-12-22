@@ -33,7 +33,6 @@ an activity log with camera snapshots and statistics, and an away mode. The inte
 - Requires Windows 10 or 11 (Microsoft Edge WebView2 is already included).
 - Works with Meross garage door openers (MSG100, MSG200 and other models in the same family). Hatch controls the first opener in your account; on a multi-door MSG200 it controls the first door. Tested on the MSG100.
 - The first command you send opens a window asking for your Meross email and password.
-- Coming from the earlier name "Garage Door"? The installer removes the old copy, and your settings, log and sign-in move over automatically.
 
 ## Usage
 - **View modes:** switch with the small buttons at the top of the window or from the tray icon → View mode.

@@ -2,7 +2,7 @@
 ;   makensis /INPUTCHARSET UTF8 packaging\installer.nsi  ->  hatch-setup.exe
 ; البرنامج مبني كمجلد (dist\hatch): hatch.exe + _internal
 ; - التثبيت للمستخدم الحالي (بدون صلاحيات مدير)، والمسار الافتراضي C:\Hatch
-; - إذا فيه نسخة قديمة باسم Garage Door (C:\Garage) تنشال بعد التثبيت، والإعدادات تنتقل وحدها
+; - إذا فيه نسخة سابقة (C:\Garage) تنشال بعد التثبيت، والإعدادات تنتقل وحدها
 ; - التحديث = تشغيل المثبّت الجديد فوق القديم: نفس المسار يُقترح تلقائياً
 ; - ما يقفل البرنامج بالقوة: إذا كان شغال يطلب منك تقفله ثم «إعادة المحاولة»
 ; - الإعدادات والكاميرات وكلمات المرور (keyring) ما تنلمس، ولا عند الإزالة
@@ -15,7 +15,7 @@ Unicode true
 !define APP "Hatch"
 !define EXE "hatch.exe"
 !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\Hatch"
-!define OLDREG "Software\Garage"          ; النسخة القديمة (Garage Door)
+!define OLDREG "Software\Garage"          ; النسخة السابقة
 
 Name "${APP}"
 OutFile "..\hatch-setup.exe"           ; المسارات من مجلد packaging
@@ -37,7 +37,7 @@ VIAddVersionKey /LANG=0 "LegalCopyright" " "
 !define MUI_UNICON "..\src\hatch.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "تثبيت ${APP} ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "يثبّت Hatch، برنامج التحكم بباب القراج.$\r$\n$\r$\nإذا البرنامج مثبت من قبل (حتى باسمه القديم Garage Door)، يتحدث وتبقى إعداداتك وكاميراتك وتسجيل الدخول كما هي.$\r$\n$\r$\nاضغط «التالي» للمتابعة."
+!define MUI_WELCOMEPAGE_TEXT "يثبّت Hatch، برنامج التحكم بباب القراج.$\r$\n$\r$\nإذا البرنامج مثبت من قبل، يتحدث وتبقى إعداداتك وكاميراتك وتسجيل الدخول كما هي.$\r$\n$\r$\nاضغط «التالي» للمتابعة."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "شغّل ${APP} الآن"
 
@@ -94,7 +94,7 @@ Section "البرنامج" SecMain
   Delete "$DESKTOP\Garage Door.lnk"
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
   WriteRegStr HKCU "Software\Hatch" "InstallDir" "$INSTDIR"
-  ; النسخة القديمة (Garage Door): نشيلها بمزيلها نفسه (يخلي الإعدادات)
+  ; النسخة السابقة: نشيلها بمزيلها نفسه (يخلي الإعدادات)
   ReadRegStr $1 HKCU "${OLDREG}" "InstallDir"
   StrCmp $1 "" old_done
   StrCmp $1 "$INSTDIR" old_done

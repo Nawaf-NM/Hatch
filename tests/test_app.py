@@ -1545,7 +1545,7 @@ def test_new_install_has_no_camera(app):
     assert app.settings["cameras"] == [] and app.settings["camera_host"] == ""
 
 
-# ---------------- الاسم الجديد Hatch: نقل بيانات Garage Door ----------------
+# ---------------- نقل بيانات النسخة السابقة ----------------
 def test_old_garage_folder_moves_to_hatch(monkeypatch, tmp_path):
     import settings as settings_module
     monkeypatch.delenv("HATCH_HOME", raising=False)

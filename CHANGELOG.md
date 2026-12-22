@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.0 · First release as Hatch
-First public release. The program was previously called "Garage Door"; settings, the log and sign-in move over automatically.
+First public release.
 
 - Works with Meross garage door openers (MSG100, MSG200…), not only the MSG100.
 - Controls: open, close, stop, quarter and half, and 25 / 50 / 75 % after calibration. Never retries a command automatically.
@@ -12,4 +12,4 @@ First public release. The program was previously called "Garage Door"; settings,
 - Cameras: up to 8 ONVIF / RTSP cameras, live view, zoom and recording, a snapshot with every operation, and a 10-second clip when the door is opened from outside the program.
 - Activity log: icons, filters, search, duration of every opening, statistics with a per-day chart, and CSV export.
 - Full backup (zip): settings, log and snapshots, without passwords.
-- Windows installer (Next, folder, uninstall from Windows), which also removes the old "Garage Door" copy.
+- Windows installer (Next, folder, uninstall from Windows).
