@@ -4,7 +4,7 @@
 import os
 import sys
 
-BUILD = "1.0"                      # إصدار hatch.exe
+BUILD = "1.0.1"                     # إصدار hatch.exe
 
 
 def bundle_dir():
