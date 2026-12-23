@@ -315,6 +315,30 @@ class StreamStats:
             self.t, self.decoded, self.converted, self.conv_time = now, 0, 0, 0.0
 
 
+def stream_error(url, e):
+    """رسالة واضحة لما البث ما ينفتح، بدل نص الخطأ الخام (وبدون اسم المستخدم وكلمة المرور)."""
+    from urllib.parse import urlsplit
+    try:
+        u = urlsplit(url)
+        where = f"{u.hostname}:{u.port}" if u.port else (u.hostname or "")
+    except ValueError:
+        where = ""
+    text = str(e)
+    code = getattr(e, "errno", None)
+    codes = {abs(code)} if isinstance(code, int) else set()
+    codes |= {int(n) for n in re.findall(r"(?:Errno|number)\s*-?(\d+)", text)}
+    low = text.lower()
+    if codes & {138, 110, 10060} or "timed out" in low or "timeout" in low:
+        return f"الكاميرا ما ردت على {where}. تأكد إنها شغالة ومتصلة بنفس الشبكة وإن الـ IP ما تغيّر"
+    if codes & {107, 111, 10061} or "refused" in low:
+        return f"الكاميرا رفضت الاتصال على {where}. تأكد إن خاصية RTSP مفعّلة في إعدادات الكاميرا"
+    if codes & {113, 118, 10051, 10065} or "unreachable" in low:
+        return f"ما فيه طريق للكاميرا {where}. تأكد إن الجهاز والكاميرا على نفس الشبكة"
+    if "404" in text or "not found" in low:
+        return f"الكاميرا ما فيها هالبث على {where}. جرّب البحث التلقائي عن الكاميرا من جديد"
+    return f"ما انفتح البث: {text.replace(url, '').strip(' :\'\"') or type(e).__name__}"
+
+
 def av_frames(url, max_width, fps=None, stats=None, sink=None):
     """يرجع صور JPEG من البث واحدة واحدة. يرفع CameraError إذا ما فتح.
     fps: أقصى صور في الثانية. نفك كل الإطارات (لازم للفيديو) بس نحوّل لصورة اللي نعرضها
@@ -327,7 +351,7 @@ def av_frames(url, max_width, fps=None, stats=None, sink=None):
     except Exception as e:
         auth = bool(re.search(r"401|Unauthorized|403|Forbidden", str(e)))
         raise CameraError("الكاميرا تطلب اسم المستخدم وكلمة المرور" if auth
-                          else f"ما انفتح البث: {e}", auth=auth)
+                          else stream_error(url, e), auth=auth)
     try:
         if not container.streams.video:
             raise CameraError("البث ما فيه فيديو")

@@ -587,3 +587,15 @@ def test_auto_clip_logs_without_popups(garage_home):
     assert not svc.recording and events == []        # بدون رسائل
     last = hub.log.entries()[1][-1]
     assert last["a"] == "مقطع المدخل" and last["st"] == "ok" and last["d"].endswith(".mp4")
+
+
+def test_stream_errors_are_clear_and_hide_credentials():
+    import camera
+    url = "rtsp://user:secret@192.168.2.152:554/stream1"
+    t = camera.stream_error(url, OSError(138, f"Error number -138 occurred: '{url}'"))
+    assert "ما ردت" in t and "192.168.2.152:554" in t and "secret" not in t
+    assert "رفضت" in camera.stream_error(url, ConnectionRefusedError(10061, "refused"))
+    assert "طريق" in camera.stream_error(url, OSError(10065, "x"))
+    assert "هالبث" in camera.stream_error(url, Exception("Server returned 404 Not Found"))
+    other = camera.stream_error(url, Exception(f"weird '{url}'"))
+    assert "secret" not in other and other.startswith("ما انفتح البث")
