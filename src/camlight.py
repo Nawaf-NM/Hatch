@@ -7,13 +7,22 @@
 import datetime
 import math
 import queue
+import re
 import threading
+import time
 
 LIGHT_USER = "admin"              # حساب التحكم في الكاميرا مع كلمة مرور حساب التطبيق
 
 
+AUTH_PAUSE = 15 * 60               # بعد كلمة مرور غلط: ما نحاول تلقائياً مع الباب (عشان ما تقفل الكاميرا)
+
+
 class LightError(Exception):
-    pass
+    """kind: auth / locked / network / unsupported / other. wait: ثواني القفل من الكاميرا."""
+
+    def __init__(self, text, kind="other", wait=0):
+        super().__init__(text)
+        self.kind, self.wait = kind, wait
 
 
 class SpotLight:
@@ -54,7 +63,7 @@ class SpotLight:
         self._cam = None                         # المرة الجاية نتصل من جديد
         if self.way and _unsupported(first):
             self.way = None
-        raise LightError(_reason(first, self.password))
+        raise LightError(_reason(first, self.password), _kind(first), _wait(first))
 
 
 def _unsupported(e):
@@ -62,6 +71,22 @@ def _unsupported(e):
     low = text.lower()
     return any(k in text for k in ("-40106", "-40210", "-40209", "-40105")) or \
         "not supported" in low or "keyerror" in low or isinstance(e, (KeyError, AttributeError))
+
+
+def _wait(e):
+    m = re.search(r"try again in (\d+)", str(e), re.I)
+    return int(m.group(1)) if m else 0
+
+
+def _kind(e):
+    low = str(e).lower()
+    if "suspension" in low or "-40404" in low:
+        return "locked"
+    if "invalid authentication" in low or "-40401" in low or "password" in low or "auth" in low:
+        return "auth"
+    if any(k in low for k in ("timed out", "timeout", "unreachable", "refused", "max retries")):
+        return "network"
+    return "unsupported" if _unsupported(e) else "other"
 
 
 def _detail(e, password=""):
@@ -75,13 +100,15 @@ def _detail(e, password=""):
 def _reason(e, password=""):
     text = str(e)
     low = text.lower()
+    if "suspension" in low or "-40404" in text:
+        mins = max(1, -(-_wait(e) // 60)) if _wait(e) else 0
+        return (f"الكاميرا وقفت الدخول مؤقتاً بعد محاولات كثيرة، جرّب بعد {mins} دقيقة" if mins
+                else "الكاميرا وقفت الدخول مؤقتاً بعد محاولات كثيرة، جرّب بعد شوي")
     if "invalid authentication" in low or "-40401" in text or "password" in low or "auth" in low:
         return "كلمة مرور حساب التطبيق غلط، أو الكاميرا تحتاج تفعيل «التوافق مع الأطراف الثالثة»"
     if "timed out" in low or "timeout" in low or "unreachable" in low or "refused" in low \
             or "max retries" in low:
         return "الكاميرا ما ردت"
-    if "suspension" in low or "-40404" in text:
-        return "الكاميرا وقفت الدخول مؤقتاً بعد محاولات كثيرة، جرّب بعد شوي"
     if _unsupported(e):
         return f"الكاميرا ما تدعم التحكم بالنور ({_detail(e, password)})"
     return f"ما قدرت أتحكم بالنور ({_detail(e, password)})"
@@ -141,8 +168,8 @@ def is_night(now=None, lat=None, lon=None, margin_minutes=20):
 class Lights:
     """state لكل كاميرا: on (True/False/None ما نعرف)، busy، error، auto (شغّلناه مع الباب)."""
 
-    def __init__(self, post, log, factory=None, spawn=None):
-        self.post, self.log = post, log
+    def __init__(self, post, log, factory=None, spawn=None, clock=time.monotonic):
+        self.post, self.log, self.clock = post, log, clock
         self.factory = factory or SpotLight
         self.spawn = spawn or self._queue           # الطلبات بالترتيب: «شغّل» ثم «طفّ» ما تتعاكس
         self._jobs = None
@@ -172,7 +199,8 @@ class Lights:
             old = self.clients.get(cid)
             if not old or old[:2] != (host, password):
                 self.clients[cid] = (host, password, self.factory(host, password))
-                self.state[cid] = {"on": None, "busy": False, "error": "", "auto": False}
+                self.state[cid] = {"on": None, "busy": False, "error": "", "auto": False,
+                                   "locked_until": 0, "auth_until": 0}
         for cid in list(self.clients):
             if cid not in keep:
                 del self.clients[cid]
@@ -195,21 +223,26 @@ class Lights:
         st["busy"] = True
 
         def work():
+            kind, wait = "", 0
             try:
                 client.set(on)
                 err = ""
             except LightError as e:
-                err = str(e)
+                err, kind, wait = str(e), e.kind, e.wait
             except Exception:
                 err = "ما قدرت أتحكم بالنور"
-            self.post(self._done, cid, client, on, why, err)
+            self.post(self._done, cid, client, on, why, err, kind, wait)
         self.spawn(work)
 
-    def _done(self, cid, client, on, why, err):
+    def _done(self, cid, client, on, why, err, kind="", wait=0):
         st = self.state.get(cid)
         if not st or self.clients.get(cid, (None, None, None))[2] is not client:
             return                           # الإعدادات تغيرت أثناء الطلب
         st["busy"] = False
+        if kind == "locked":                 # الكاميرا قفلت الدخول: ولا محاولة لين يخلص الوقت
+            st["locked_until"] = self.clock() + (wait or 30 * 60)
+        elif kind == "auth":                 # كلمة مرور غلط: ما نكرر تلقائياً (المحاولات تقفل الكاميرا)
+            st["auth_until"] = self.clock() + AUTH_PAUSE
         if err:
             if st["error"] != err:           # نفس الخطأ ما يتكرر في السجل
                 self.log.write("نور الكاميرا", "camera", "failed", err)
@@ -217,6 +250,7 @@ class Lights:
         else:
             st["error"] = ""
             st["on"] = on
+            st["locked_until"] = st["auth_until"] = 0
             if why == "door":
                 self.log.write("نور الكاميرا", "camera", "info",
                                "اشتغل مع فتح الباب" if on else "طفى بعد قفل الباب")
@@ -227,6 +261,12 @@ class Lights:
         st = self.state.get(cid)
         if not st or st["busy"]:
             return False
+        left = st["locked_until"] - self.clock()
+        if left > 0:                         # مقفلة: ما نرسل، نقول له كم باقي
+            st["error"] = ("الكاميرا وقفت الدخول مؤقتاً بعد محاولات كثيرة، جرّب بعد "
+                           f"{max(1, -(-int(left) // 60))} دقيقة")
+            self.on_change()
+            return False
         on = not st["on"]
         st["auto"] = False
         self._send(cid, on, "manual")
@@ -235,7 +275,10 @@ class Lights:
 
     def door(self, is_open, night):
         """من الحساس: انفتح بالليل = شغّل الكل، انقفل = طفّ اللي شغلناه نحن مع الباب."""
+        now = self.clock()
         for cid, st in self.state.items():
+            if st["locked_until"] > now or st["auth_until"] > now:
+                continue                     # ننتظر: ما نزيد المحاولات على الكاميرا
             if is_open and night and st["on"] is not True:
                 st["auto"] = True
                 self._send(cid, True, "door")

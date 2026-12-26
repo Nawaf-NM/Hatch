@@ -310,3 +310,58 @@ def test_live_video_draws_a_light_button_that_toggles():
     assert toggled == ["1"]
     nv.light_state = lambda cid: None
     assert nv.light_button("1", 640, 360) is None and not nv.light_hit("1", 640, 360, 25, 335)
+
+
+def test_locked_camera_is_left_alone_until_the_time_passes():
+    now = [1000.0]
+    made, log = [], Log()
+
+    class Locked(FakeLight):
+        def set(self, on):
+            self.calls.append(on)
+            raise camlight.LightError("مقفلة", "locked", 120)
+
+    def factory(host, password):
+        made.append(Locked(host, password))
+        return made[-1]
+    ls = camlight.Lights(post=lambda fn, *a: fn(*a), log=log, factory=factory, spawn=lambda fn: fn(),
+                         clock=lambda: now[0])
+    ls.configure([("1", "h", "pw")])
+    ls.toggle("1")
+    assert made[0].calls == [True]
+    ls.toggle("1")                              # مقفلة: ولا محاولة، ويقول كم باقي
+    ls.door(True, night=True)
+    assert made[0].calls == [True] and "بعد 2 دقيقة" in ls.info("1")["error"]
+    now[0] += 121
+    ls.door(True, night=True)
+    assert made[0].calls == [True, True]
+
+
+def test_wrong_password_stops_automatic_tries_but_not_the_button():
+    now = [0.0]
+    made = []
+
+    class Wrong(FakeLight):
+        def set(self, on):
+            self.calls.append(on)
+            raise camlight.LightError("غلط", "auth")
+
+    def factory(host, password):
+        made.append(Wrong(host, password))
+        return made[-1]
+    ls = camlight.Lights(post=lambda fn, *a: fn(*a), log=Log(), factory=factory, spawn=lambda fn: fn(),
+                         clock=lambda: now[0])
+    ls.configure([("1", "h", "pw")])
+    ls.door(True, night=True)
+    ls.door(False, night=True)
+    ls.door(True, night=True)
+    assert made[0].calls == [True]
+    ls.toggle("1")
+    assert made[0].calls == [True, True]
+
+
+def test_lockout_message_and_kind_from_the_camera():
+    e = Exception("Temporary Suspension: Try again in 1700 seconds")
+    assert camlight._kind(e) == "locked" and camlight._wait(e) == 1700
+    assert "29 دقيقة" in camlight._reason(e)
+    assert camlight._kind(Exception("Invalid authentication data")) == "auth"
