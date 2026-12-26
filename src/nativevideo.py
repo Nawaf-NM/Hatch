@@ -231,9 +231,6 @@ class NativeVideo:
                 t = f"{h}:{m:02d}:{sec % 60:02d}" if h else f"{m:02d}:{sec % 60:02d}"
                 return tr(f"● تسجيل {t}"), REC_COLOR
             text, color = BADGES.get(self.theme(), DEFAULT_BADGE)
-            light = self.light_state(cid) if cid is not None else None
-            if light and light.get("on"):
-                return tr(text) + "  ·  💡 " + tr("النور شغال"), color
             return tr(text), color
         except Exception:
             return DEFAULT_BADGE
@@ -261,6 +258,30 @@ class NativeVideo:
             items.append(("تكبير / تصغير", lambda: self.on_full_cb(cid)))
         items.append(("رجوع للحجم الأصلي", lambda: self.on_reset(cid)))
         return [(tr(t), f) for t, f in items]
+
+    def light_button(self, cid, w, h):
+        """زر 💡 فوق البث (تحت يسار): (x, y, المقاس, الحالة) أو None لو الكاميرا ما فيها نور."""
+        if not self.on_light_cb:
+            return None
+        try:
+            st = self.light_state(cid)
+        except Exception:
+            st = None
+        if not st:
+            return None
+        k = max(self.scale, 1.0)
+        size, m = 30 * k, 10 * k
+        if w < size * 3 or h < size * 3:
+            return None
+        return m, h - m - size, size, st
+
+    def light_hit(self, cid, w, h, x, y):
+        b = self.light_button(cid, w, h)
+        return bool(b) and b[0] <= x <= b[0] + b[2] and b[1] <= y <= b[1] + b[2]
+
+    def light_click(self, cid):
+        if self.on_light_cb:
+            self.on_light_cb(cid)
 
     def corner(self, cid):
         return self.radius.get(cid, 0)
@@ -298,6 +319,7 @@ class Pointer:
     def __init__(self):
         self.down = None
         self.moved = False
+        self.bulb = False               # الضغطة بدأت على زر النور
 
     def press(self, x, y):
         self.down, self.moved = (x, y), False
@@ -494,6 +516,7 @@ class WinFormsBackend:
             try:
                 self._labels(cid, w, g)
                 self._stats_line(cid, w, h, g)
+                self._bulb(cid, w, h, g)
             except Exception:
                 pass
         finally:
@@ -539,6 +562,30 @@ class WinFormsBackend:
         g.DrawString(text, self.font, D.Brushes.White,
                      D.RectangleF(bx + pad, m + pad / 2, sz.Width + 1, sz.Height), rtl)
         rtl.Dispose()
+
+    def _bulb(self, cid, w, h, g):
+        b = self.owner.light_button(cid, w, h)
+        if not b:
+            return
+        D = self.D
+        x, y, s, st = b
+        on, busy, err = st.get("on") is True, st.get("busy"), bool(st.get("error"))
+        bg = D.Color.FromArgb(235, 245, 197, 66) if on else D.Color.FromArgb(170, 5, 8, 15)
+        fg = D.Color.FromArgb(255, 42, 29, 0) if on else (
+            D.Color.FromArgb(255, 255, 138, 128) if err else D.Color.FromArgb(255, 223, 231, 245))
+        if busy:
+            bg = D.Color.FromArgb(110, bg.R, bg.G, bg.B)
+        g.SmoothingMode = self.D2.SmoothingMode.AntiAlias
+        brush = D.SolidBrush(bg)
+        g.FillEllipse(brush, D.RectangleF(x, y, s, s))
+        brush.Dispose()
+        pen = D.Pen(fg, max(1.6, s * 0.07))
+        r = s * 0.2                              # المصباح: دائرة فوق وقاعدة تحت
+        cx, cy = x + s / 2, y + s * 0.42
+        g.DrawEllipse(pen, D.RectangleF(cx - r, cy - r, 2 * r, 2 * r))
+        g.DrawLine(pen, cx - r * 0.55, y + s * 0.70, cx + r * 0.55, y + s * 0.70)
+        g.DrawLine(pen, cx - r * 0.35, y + s * 0.80, cx + r * 0.35, y + s * 0.80)
+        pen.Dispose()
 
     def _pill(self, g, x, y, w, h, color):
         path = self.D2.GraphicsPath()
@@ -639,6 +686,11 @@ class WinFormsBackend:
         self.redraw(cid)
 
     def _down(self, cid, ptr, e):
+        box = self.boxes.get(cid)
+        if self._left(e) and box is not None and \
+                self.owner.light_hit(cid, box.Width, box.Height, e.X, e.Y):
+            ptr.bulb = True                      # ضغطة على زر النور: مو على البث
+            return
         if self._left(e):
             ptr.press(e.X, e.Y)
         elif e.Button == self.F.MouseButtons.Right:     # الأيمن: قائمة (تسجيل، تكبير، الحجم الأصلي)
@@ -660,6 +712,9 @@ class WinFormsBackend:
         menu.Show(box, e.Location)
 
     def _double(self, cid, e):
+        box = self.boxes.get(cid)
+        if box is not None and self.owner.light_hit(cid, box.Width, box.Height, e.X, e.Y):
+            return                               # ضغطتين سريعة على زر النور: مو تكبير
         if self._left(e):
             self.owner.on_double(cid)
 
@@ -670,6 +725,11 @@ class WinFormsBackend:
             self.redraw(cid)
 
     def _up(self, cid, ptr, e):
+        if getattr(ptr, "bulb", False):
+            ptr.bulb = False
+            self.owner.light_click(cid)
+            self.redraw(cid)
+            return
         if self._left(e) and ptr.release():
             self.owner.on_click(cid)
 
@@ -726,6 +786,15 @@ class QtBackend:
                     pill(m if ltr() else -1, name, QtGui.QColor(0, 0, 0, 150))
                 text, (a, r_, g_, b_) = backend.owner.live_badge(self.cid)
                 pill(-1 if ltr() else m, text, QtGui.QColor(r_, g_, b_, a))
+                b = backend.owner.light_button(self.cid, self.width(), self.height())
+                if b:
+                    x, y, s, st = b
+                    p.setPen(QtCore.Qt.PenStyle.NoPen)
+                    p.setBrush(QtGui.QColor(245, 197, 66, 235) if st.get("on") is True
+                               else QtGui.QColor(5, 8, 15, 170))
+                    p.drawEllipse(QtCore.QRectF(x, y, s, s))
+                    p.setPen(QtGui.QColor(42, 29, 0) if st.get("on") is True else QtGui.QColor("white"))
+                    p.drawText(QtCore.QRectF(x, y, s, s), QtCore.Qt.AlignmentFlag.AlignCenter, "💡")
                 info = backend.owner.stats_text(self.cid)
                 if info:
                     w = fm.horizontalAdvance(info) + 2 * pad
@@ -751,6 +820,10 @@ class QtBackend:
                         menu.addAction(text).triggered.connect(lambda _=False, f=fn: (f(), self.update()))
                     menu.popup(ev.globalPosition().toPoint())
                 elif ev.button() == QtCore.Qt.MouseButton.LeftButton:
+                    if backend.owner.light_hit(self.cid, self.width(), self.height(),
+                                               ev.position().x(), ev.position().y()):
+                        self.ptr.bulb = True
+                        return
                     self.ptr.press(ev.position().x(), ev.position().y())
 
             def mouseMoveEvent(self, ev):
@@ -761,11 +834,17 @@ class QtBackend:
                     self.update()
 
             def mouseReleaseEvent(self, ev):
+                if getattr(self.ptr, "bulb", False):
+                    self.ptr.bulb = False
+                    backend.owner.light_click(self.cid)
+                    self.update()
+                    return
                 if self.ptr.release():
                     backend.owner.on_click(self.cid)
 
             def mouseDoubleClickEvent(self, ev):
-                if ev.button() == QtCore.Qt.MouseButton.LeftButton:
+                if ev.button() == QtCore.Qt.MouseButton.LeftButton and not backend.owner.light_hit(
+                        self.cid, self.width(), self.height(), ev.position().x(), ev.position().y()):
                     backend.owner.on_double(self.cid)
 
         self.Box = Box

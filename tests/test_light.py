@@ -294,3 +294,19 @@ def test_live_video_menu_has_the_light_item():
     assert toggled == ["1"]
     nv.light_state = lambda cid: None
     assert not any("النور" in t for t, _ in nv.menu_items("1"))
+
+
+def test_live_video_draws_a_light_button_that_toggles():
+    import nativevideo
+    toggled = []
+    nv = nativevideo.NativeVideo.__new__(nativevideo.NativeVideo)
+    nv.scale = 1.0
+    nv.on_light_cb = toggled.append
+    nv.light_state = lambda cid: {"on": True, "busy": False, "error": ""}
+    x, y, s, st = nv.light_button("1", 640, 360)
+    assert (x, y, s) == (10, 320, 30) and st["on"] is True
+    assert nv.light_hit("1", 640, 360, 25, 335) and not nv.light_hit("1", 640, 360, 320, 180)
+    nv.light_click("1")
+    assert toggled == ["1"]
+    nv.light_state = lambda cid: None
+    assert nv.light_button("1", 640, 360) is None and not nv.light_hit("1", 640, 360, 25, 335)
