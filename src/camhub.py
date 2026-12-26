@@ -104,6 +104,7 @@ def clean_entry(e, n):
         "port": port if 1 <= port <= 65535 else DEFAULT_PORT,
         "quality": e.get("quality") if e.get("quality") in QUALITIES else "sub",
         "enabled": bool(e.get("enabled", True)),
+        "light": bool(e.get("light", False)),
     }
 
 
@@ -130,6 +131,9 @@ def migrate(settings, keyring, service):
     return True
 
 
+URL_RE_LIGHT = re.compile(r"^[a-z]+://", re.I)
+
+
 class CameraHub:
     def __init__(self, settings, keyring, service, post, after, log, clock, factory=None):
         self.settings, self.keyring, self.service = settings, keyring, service
@@ -143,6 +147,7 @@ class CameraHub:
         self._rec_no = {}                # id → رقم آخر تسجيل (مؤقت الحد الأعلى)
         self._clips = set()              # كاميرات تسجيلها الحالي مقطع تلقائي (بدون رسائل)
         self.on_record = lambda event, name, path, error: None   # started / saved / failed
+        self.light_info = lambda cid: None   # حالة نور الكاميرا (من camlight)، None = ما فيه نور
         if migrate(settings, keyring, service):
             settings.save()
 
@@ -188,6 +193,30 @@ class CameraHub:
 
     def forget_login(self, cid):
         self.store_login(cid, "", "")
+        self.store_light_login(cid, "")
+
+    # كلمة مرور حساب التطبيق (للتحكم بنور الكاميرا): في keyring بس
+    def light_login(self, cid):
+        return self.keyring.get_password(self.service, f"light:{cid}") or ""
+
+    def store_light_login(self, cid, password):
+        key = f"light:{cid}"
+        if password:
+            self.keyring.set_password(self.service, key, password)
+        else:
+            try:
+                self.keyring.delete_password(self.service, key)
+            except Exception:
+                pass
+
+    def light_cams(self):
+        """[(id, host, password)] للكاميرات المفعّلة اللي نورها مفعّل وكلمة مرورها محفوظة."""
+        out = []
+        for e in self.active():
+            pw = self.light_login(e["id"]) if e.get("light") else ""
+            if pw and not URL_RE_LIGHT.match(e["host"]):
+                out.append((e["id"], e["host"], pw))
+        return out
 
     def config(self, e):
         user, password = self.login(e["id"])
@@ -248,7 +277,8 @@ class CameraHub:
             svc = self.services.get(e["id"])
             tab = {"id": e["id"], "name": e["name"], "state": svc.state if svc else "idle",
                    "live": bool(svc and svc.live),
-                   "rec": svc.recorder.started_at if svc and svc.recording else None}
+                   "rec": svc.recorder.started_at if svc and svc.recording else None,
+                   "light": self.light_info(e["id"])}
             if svc:                            # وضع الكاميرات يعرضها كلها
                 info = svc.info() or {}
                 tab.update(error=info.get("error", ""), still=info.get("still"),
@@ -263,6 +293,7 @@ class CameraHub:
         info["still_at"] = clock_text(info["still_at"]) if info["still_at"] else ""
         info["id"] = cid
         info["name"] = self.entry(cid)["name"]
+        info["light"] = self.light_info(cid)
         login = self.entry(self.login_open) if self.login_open else None
         info["login"] = bool(login)
         info["login_name"] = login["name"] if login else ""

@@ -16,7 +16,7 @@
   // خيارات نعم/لا في الإعدادات (نفس forms.TOGGLES): تنقرأ وتنحفظ كلها
   const TOGGLES = ["hotkeys_enabled", "notifications", "autostart", "start_minimized", "auto_layout",
                    "camera_live_limit", "camera_stats", "verify_move", "door_sound", "door_snapshots",
-                   "clip_on_outside_open", "away_mode"];   // "settings" = نافذة الإعدادات المستقلة
+                   "clip_on_outside_open", "away_mode", "door_light"];   // "settings" = نافذة الإعدادات المستقلة
 
   // ---------- تركيب القوالب ----------
   $$(".slot-modes").forEach(el => el.appendChild($("#modes-tpl").content.cloneNode(true)));
@@ -201,6 +201,7 @@
       el.classList.toggle("live", !!t.live);
       $("[data-tile-name]", el).textContent = t.name;
       $("[data-tile-state]", el).textContent = tileState(t);
+      markLight($("[data-tiletool=light]", el), t.light);
       markRec(el, t.rec, $("[data-tiletool=rec]", el));
       $("[data-tiletool=rec]", el).hidden = !t.live && !t.rec;
       $("[data-cam-msg]", el).textContent = camMessage(t);
@@ -225,6 +226,17 @@
     }
   }
   addEventListener("resize", () => requestAnimationFrame(fitPanel));
+  // زر نور الكاميرا: يظهر بس للكاميرات اللي نورها مفعّل
+  function markLight(btn, l) {
+    if (!btn) return;
+    btn.hidden = !l;
+    if (!l) return;
+    btn.classList.toggle("on", l.on === true);
+    btn.classList.toggle("busy", !!l.busy);
+    btn.classList.toggle("err", !!l.error);
+    btn.disabled = !!l.busy;
+    btn.title = l.error ? "نور الكاميرا: " + l.error : l.on ? "طفّ النور" : "شغّل النور";
+  }
   function tileClick(el) {
     const t = ((S && S.cameras) || []).find(c => c.id === el.dataset.cid);
     if (!t) return;
@@ -380,6 +392,7 @@
       box.dataset.state = c.state;
       box.classList.toggle("live", !!c.live);
       $("[data-cam-msg]", box).textContent = camMessage(c);
+      markLight($("[data-camtool=light]", box), c.light);
       markRec(box, c.rec, $("[data-camtool=rec]", box));
       $("[data-camtool=rec]", box).hidden = !c.live && !c.rec;
       $("[data-cam-badge]", box).textContent = c.rec ? recText(c.rec) : c.live
@@ -593,6 +606,7 @@
     if (tool && tile) {
       if (tool.dataset.tiletool === "refresh") call("camera", "refresh", tile.dataset.cid);
       else if (tool.dataset.tiletool === "rec") call("camera", "record", tile.dataset.cid);
+      else if (tool.dataset.tiletool === "light") call("camera", "light", tile.dataset.cid);
       else { tile.classList.toggle("full"); }
       return;
     }
@@ -606,6 +620,7 @@
     else if ("camadd" in d) addCam();
     else if (d.camtool === "refresh") call("camera", "refresh");
     else if (d.camtool === "rec") call("camera", "record");
+    else if (d.camtool === "light") call("camera", "light");
     else if (d.camtool === "full") camFull(!document.body.classList.contains("cam-full"));
     else if (d.cmd) call("command", d.cmd, box());
     else if ("primary" in d) {
@@ -723,6 +738,11 @@
     q.value = c.quality || "sub";
     const pw = $("[data-k=password]", el);
     pw.value = ""; pw.placeholder = c.has_password ? "محفوظة · اتركها فاضية" : "";
+    const lp = $("[data-k=light_password]", el);
+    lp.value = ""; lp.placeholder = c.has_light_password ? "محفوظة · اتركها فاضية" : "";
+    const lightOn = () => { $(".cam-light-pw", el).hidden = !$("[data-k=light]", el).checked; };
+    $("[data-k=light]", el).addEventListener("change", lightOn);
+    lightOn();
     return el;
   }
   function camCount() {
@@ -764,7 +784,7 @@
       }));
       f.language.value = form.language || "ar";
       if (PAGE === "settings") setLang(form.language);
-      ["min_interval", "full_open_seconds", "quarter_seconds", "half_seconds", "alert_minutes"].forEach(k => { f[k].value = form[k]; });
+      ["min_interval", "full_open_seconds", "quarter_seconds", "half_seconds", "alert_minutes", "night_lat", "night_lon"].forEach(k => { f[k].value = form[k]; });
       $("[data-settings-error]").hidden = true;
       $("[data-version]").textContent = "الإصدار " + (form.version || "");
       settingsOpen = true;
@@ -792,8 +812,8 @@
       $$("[data-k]", el).forEach(i => { o[i.dataset.k] = i.type === "checkbox" ? i.checked : i.value; });
       return o;
     });
-    $$("[data-camlist] [data-k=password]").forEach(i => { i.value = ""; });   // ما نخليها في الصفحة
-    ["min_interval", "full_open_seconds", "quarter_seconds", "half_seconds", "alert_minutes"].forEach(k => { form[k] = f[k].value; });
+    $$("[data-camlist] [data-k=password], [data-camlist] [data-k=light_password]").forEach(i => { i.value = ""; });   // ما نخليها في الصفحة
+    ["min_interval", "full_open_seconds", "quarter_seconds", "half_seconds", "alert_minutes", "night_lat", "night_lon"].forEach(k => { form[k] = f[k].value; });
     form.ui_scale = f.ui_scale.value;
     form.theme = f.theme.value || "night";
     form.language = f.language.value || "ar";

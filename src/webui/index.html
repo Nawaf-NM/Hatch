@@ -27,6 +27,7 @@
     <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></g></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="currentColor"/></symbol>
     <symbol id="i-p25" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6.5" y="6.5" width="11" height="8.5" rx="1" fill="currentColor"/></symbol>
     <symbol id="i-p50" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6.5" y="6.5" width="11" height="5.5" rx="1" fill="currentColor"/></symbol>
@@ -78,6 +79,7 @@
       <span class="cam-badge" data-cam-badge></span>
     </button>
     <div class="cam-tools">
+      <button type="button" data-camtool="light" class="light-btn" title="نور الكاميرا" aria-label="نور الكاميرا" hidden><svg><use href="#i-bulb"/></svg></button>
       <button type="button" data-camtool="rec" class="rec-btn" title="تسجيل فيديو" aria-label="تسجيل فيديو"><svg><use href="#i-rec"/></svg></button>
       <button type="button" data-camtool="refresh" title="صورة جديدة" aria-label="صورة جديدة"><svg><use href="#i-refresh"/></svg></button>
       <button type="button" data-camtool="full" title="تكبير" aria-label="تكبير"><svg><use href="#i-expand"/></svg></button>
@@ -97,6 +99,8 @@
     <label class="field inline"><span>جودة البث</span><select data-k="quality"></select></label>
     <label class="field inline"><span>اسم المستخدم</span><input type="text" data-k="user" dir="ltr" spellcheck="false"></label>
     <label class="field inline"><span>كلمة المرور</span><input type="password" data-k="password" dir="ltr"></label>
+    <label class="check-line cam-light"><input type="checkbox" data-k="light"><span>الكاميرا فيها كشاف: أتحكم فيه من البرنامج</span></label>
+    <label class="field inline cam-light-pw"><span>كلمة مرور حساب التطبيق</span><input type="password" data-k="light_password" dir="ltr"></label>
   </div>
 </template>
 
@@ -189,6 +193,7 @@
     <span class="zoom-level" data-zoomreset title="رجوع للحجم الأصلي" hidden></span>
     <span class="tile-hint" data-tile-hint></span>
     <div class="tile-tools">
+      <button type="button" data-tiletool="light" class="light-btn" title="نور الكاميرا" aria-label="نور الكاميرا" hidden><svg><use href="#i-bulb"/></svg></button>
       <button type="button" data-tiletool="rec" class="rec-btn" title="تسجيل فيديو" aria-label="تسجيل فيديو"><svg><use href="#i-rec"/></svg></button>
       <button type="button" data-tiletool="refresh" title="صورة جديدة" aria-label="صورة جديدة"><svg><use href="#i-refresh"/></svg></button>
       <button type="button" data-tiletool="full" title="تكبير" aria-label="تكبير"><svg><use href="#i-expand"/></svg></button>
@@ -363,6 +368,11 @@
       <label class="check-line"><input type="checkbox" name="camera_stats"><span>عرض سرعة البث على الكاميرا (لمعرفة سبب التقطيع)</span></label>
       <label class="check-line"><input type="checkbox" name="door_snapshots"><span>لقطة من الكاميرا مع كل عملية في السجل</span></label>
       <label class="check-line"><input type="checkbox" name="clip_on_outside_open"><span>فيديو 10 ثواني لما ينفتح الباب من برا البرنامج</span></label>
+      <label class="check-line"><input type="checkbox" name="door_light"><span>نور الكاميرا يشتغل لما ينفتح الباب بالليل، ويطفي لما ينقفل</span></label>
+      <label class="field inline"><span>خط العرض</span><input type="text" name="night_lat" dir="ltr" inputmode="decimal" placeholder="24.71"></label>
+      <label class="field inline"><span>خط الطول</span><input type="text" name="night_lon" dir="ltr" inputmode="decimal" placeholder="46.67"></label>
+      <p class="hint">نور الكاميرا: للكاميرات اللي فيها كشاف. فعّل «الكاميرا فيها كشاف» في الكاميرا، واكتب كلمة مرور حسابك في تطبيق الكاميرا (مو حساب الكاميرا نفسها). تنحفظ في مدير كلمات المرور حق ويندوز بس. بعض الكاميرات تحتاج تفعّل «التوافق مع الأطراف الثالثة» في تطبيقها. بعدها يطلع زر 💡 على الكاميرا.</p>
+      <p class="hint">الليل يتحسب من وقت الغروب والشروق في موقعك. اكتب خط العرض والطول لمدينتك (من خرائط قوقل)، أو خلهم فاضيين والبرنامج يقدّر الموقع من المنطقة الزمنية. النور اللي تشغله بيدك ما يطفي مع قفل الباب.</p>
       <p class="hint">لقطة من الكاميرا الظاهرة بعد كل أمر للباب، وكل ما ينفتح أو ينقفل. تطلع في نافذة السجل، وينحفظ آخر 500 لقطة.</p>
       <p class="hint">الكاميرات تشتغل بث مباشر أول ما يفتح البرنامج. ضغطة على البث توقفه وترجعه صورة ثابتة، وضغطة ثانية ترجّع البث. إذا فعّلت الخيار اللي فوق، يرجع البث صورة ثابتة بعد 3 دقائق.</p>
       <div class="actions"><button type="button" class="btn ghost" data-open-recordings>فتح مجلد التسجيلات</button></div>

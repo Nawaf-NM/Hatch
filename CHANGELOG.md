@@ -3,6 +3,7 @@
 ## 1.0.1
 - A much softer, quieter sound when the door opens.
 - Clearer camera messages when a stream doesn't open (camera not answering, connection refused, no route, wrong stream), instead of raw error codes.
+- Camera light: on supported cameras with a spotlight, the light turns on when the door opens at night and off when it closes. A 💡 button on the camera turns it on or off by hand.
 - The "door didn't move" window now clears itself if the sensor reports movement afterwards (logged, and no extra command is sent).
 - Fixed a possible freeze when naming snapshots after the computer's clock went back.
 

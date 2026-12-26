@@ -1,0 +1,235 @@
+"""نور الكاميرا: يشتغل مع فتح الباب بالليل ويطفي مع القفل، وزر 💡. بكاميرا وهمية."""
+import datetime
+import json
+import time
+
+import camlight
+import forms
+from settings import SERVICE, Settings
+from test_app import FakeTray, FakeView, LOGIN, MemoryKeyring, MockBackend, MockDoor, push, pump
+import tray as tray_module
+
+
+class FakeLight:
+    def __init__(self, host, password, fail=None):
+        self.host, self.password, self.calls, self.fail = host, password, [], fail
+
+    def set(self, on):
+        if self.fail:
+            raise camlight.LightError(self.fail)
+        self.calls.append(on)
+
+
+class Log:
+    def __init__(self):
+        self.rows = []
+
+    def write(self, *a, **k):
+        self.rows.append(a)
+
+
+def make_lights(fail=None):
+    made, log = [], Log()
+
+    def factory(host, password):
+        made.append(FakeLight(host, password, fail))
+        return made[-1]
+    ls = camlight.Lights(post=lambda fn, *a: fn(*a), log=log, factory=factory, spawn=lambda fn: fn())
+    ls.configure([("1", "192.168.2.152", "pw")])
+    return ls, made, log
+
+
+# ---------------- المدير ----------------
+def test_door_opens_at_night_turns_light_on_and_closing_turns_it_off():
+    ls, made, log = make_lights()
+    ls.door(True, night=True)
+    assert made[0].calls == [True] and ls.info("1")["on"] is True
+    ls.door(False, night=False)
+    assert made[0].calls == [True, False] and ls.info("1")["on"] is False
+    assert [r[3] for r in log.rows] == ["اشتغل مع فتح الباب", "طفى بعد قفل الباب"]
+
+
+def test_daytime_opening_leaves_the_light_alone():
+    ls, made, _ = make_lights()
+    ls.door(True, night=False)
+    ls.door(False, night=False)
+    assert made[0].calls == []
+
+
+def test_light_turned_on_by_hand_stays_on_when_door_closes():
+    ls, made, _ = make_lights()
+    assert ls.toggle("1") is True
+    assert made[0].calls == [True]
+    ls.door(True, night=True)                  # كان شغال: ما نعيد ولا نعتبره «مع الباب»
+    ls.door(False, night=True)
+    assert made[0].calls == [True]
+    ls.toggle("1")
+    assert made[0].calls == [True, False]
+
+
+def test_turning_off_by_hand_after_auto_on_cancels_the_auto_off():
+    ls, made, _ = make_lights()
+    ls.door(True, night=True)
+    ls.toggle("1")                             # طفاه بيده
+    ls.door(False, night=True)
+    assert made[0].calls == [True, False]
+
+
+def test_errors_show_on_the_button_and_are_logged_once():
+    ls, made, log = make_lights(fail="الكاميرا ما ردت")
+    ls.door(True, night=True)
+    ls.toggle("1")
+    assert ls.info("1") == {"on": None, "busy": False, "error": "الكاميرا ما ردت"}
+    assert [r[2] for r in log.rows] == ["failed"]
+
+
+def test_configure_drops_removed_cameras_and_reconnects_changed_ones():
+    ls, made, _ = make_lights()
+    ls.configure([("1", "192.168.2.152", "pw")])
+    assert len(made) == 1                      # بدون تغيير: نفس الاتصال
+    ls.configure([("1", "192.168.2.160", "pw")])
+    assert len(made) == 2 and made[1].host == "192.168.2.160"
+    ls.configure([])
+    assert ls.info("1") is None and ls.toggle("1") is False
+
+
+def test_requests_run_in_order_on_one_worker():
+    made = []
+
+    def factory(host, password):
+        made.append(FakeLight(host, password))
+        return made[-1]
+    done = []
+    ls = camlight.Lights(post=lambda fn, *a: (fn(*a), done.append(1)), log=Log(), factory=factory)
+    ls.configure([("1", "h", "pw")])
+    ls.door(True, night=True)
+    ls.door(False, night=True)
+    end = time.monotonic() + 3
+    while len(done) < 2 and time.monotonic() < end:
+        time.sleep(0.01)
+    assert made[0].calls == [True, False]
+
+
+# ---------------- الليل ----------------
+def test_sunset_and_sunrise_for_riyadh():
+    rise, sset = camlight.sun_times(datetime.date(2026, 6, 21), 24.71, 46.67, 3)
+    assert abs(rise - (5 + 4 / 60)) < 0.15 and abs(sset - (18 + 45 / 60)) < 0.15
+    tz = datetime.timezone(datetime.timedelta(hours=3))
+    at = lambda h, m=0: datetime.datetime(2026, 6, 21, h, m, tzinfo=tz)
+    assert camlight.is_night(at(21), 24.71, 46.67)
+    assert camlight.is_night(at(4), 24.71, 46.67)
+    assert not camlight.is_night(at(12), 24.71, 46.67)
+    assert camlight.is_night(at(18, 30), 24.71, 46.67)          # الغبشة قبل الغروب بـ 20 دقيقة
+    assert not camlight.is_night(at(17), "", "")                # بدون موقع: من المنطقة الزمنية
+
+
+def test_place_falls_back_to_time_zone():
+    tz = datetime.timezone(datetime.timedelta(hours=3))
+    assert camlight.place("", "", datetime.datetime(2026, 1, 1, tzinfo=tz)) == (24.0, 45.0)
+    assert camlight.place("21.5", "39.2") == (21.5, 39.2)
+    assert camlight.place("200", "39") != (200.0, 39.0)
+
+
+# ---------------- الإعدادات ----------------
+CAM = {"id": "1", "name": "قراج", "host": "192.168.2.152", "port": "2020", "quality": "sub",
+       "enabled": True, "user": "u", "password": ""}
+
+
+def test_light_needs_the_app_password_once_and_keeps_it():
+    current = [{"id": "1", "name": "قراج", "host": "192.168.2.152", "port": 2020, "quality": "sub",
+                "enabled": True, "light": False}]
+    login = lambda cid: ("u", "p")
+    try:
+        forms.validate_cameras([dict(CAM, light=True)], current, login)
+        assert False, "لازم يطلب كلمة المرور"
+    except ValueError as e:
+        assert "حساب التطبيق" in str(e)
+    entries, _, _, lights = forms.validate_cameras([dict(CAM, light=True, light_password="cloud")],
+                                                   current, login)
+    assert entries[0]["light"] is True and lights == {"1": "cloud"}
+    entries, _, _, lights = forms.validate_cameras([dict(CAM, light=True)], current, login,
+                                                   lambda cid: "cloud")
+    assert lights == {}                        # فاضية = نفس المحفوظة
+    form = forms.cameras_form(entries, login, lambda cid: "cloud")
+    assert form[0]["has_light_password"] is True and "cloud" not in json.dumps(form)
+
+
+def test_night_place_validation():
+    base = forms.settings_form(Settings())
+    ok = forms.validate_settings(dict(base, night_lat="24.71", night_lon="46.67"))
+    assert ok["night_lat"] == "24.71" and ok["night_lon"] == "46.67"
+    for lat, lon in (("abc", "46"), ("95", "46"), ("24", "")):
+        try:
+            forms.validate_settings(dict(base, night_lat=lat, night_lon=lon))
+            assert False
+        except ValueError:
+            pass
+
+
+# ---------------- مع البرنامج ----------------
+def make_app(monkeypatch, night=True):
+    monkeypatch.setattr(tray_module, "Tray", FakeTray)
+    import autostart
+    import camhub
+    monkeypatch.setattr(autostart, "set_enabled", lambda enabled: None)
+    monkeypatch.setattr(camhub.CameraHub, "auto_live", lambda self, *a, **k: None)
+    from app import App
+    from camera import CameraService
+    from test_camera import Source
+    s = Settings()
+    s["min_interval"] = 0
+    s["cameras"] = [{"id": "1", "name": "قراج", "host": "192.168.2.152", "port": 2020,
+                     "quality": "sub", "enabled": True, "light": True}]
+    kr = MemoryKeyring({(SERVICE, "login"): json.dumps(LOGIN), (SERVICE, "seconds"): "2",
+                        (SERVICE, "light:1"): "cloud"})
+    made = []
+
+    def light_factory(host, password):
+        made.append(FakeLight(host, password))
+        return made[-1]
+    a = App(backend=MockBackend(MockDoor()), settings=s, keyring_module=kr, use_hotkeys=False,
+            view=FakeView(), camera_factory=lambda: CameraService(resolver=lambda c: "rtsp://x",
+                                                                  frames=Source()),
+            light_factory=light_factory)
+    a.night = lambda: night
+    return a, made
+
+
+def settle(app, cond):
+    end = time.monotonic() + 3
+    while not cond() and time.monotonic() < end:
+        app.pump(0.02)
+    return cond()
+
+
+def test_app_turns_camera_light_on_with_the_door_at_night_and_off_when_closed(monkeypatch):
+    a, made = make_app(monkeypatch)
+    try:
+        assert made[0].host == "192.168.2.152" and made[0].password == "cloud"
+        pump(a, 0.3)                           # أول قراءة للحساس: ما تشغّل النور
+        assert made[0].calls == []
+        push(a, True)
+        assert settle(a, lambda: made[0].calls == [True])
+        assert a.snapshot()["cameras"][0]["light"]["on"] is True
+        push(a, False)
+        assert settle(a, lambda: made[0].calls == [True, False])
+        assert [k for k, _ in a.controller.backend.door.calls] == []    # ولا أمر للباب
+    finally:
+        a.exit()
+
+
+def test_app_light_button_and_setting_off(monkeypatch):
+    a, made = make_app(monkeypatch)
+    try:
+        a.settings["door_light"] = False
+        pump(a, 0.3)
+        push(a, True)
+        pump(a, 0.2)
+        assert made[0].calls == []
+        a.camera_action("light", "1")
+        assert settle(a, lambda: made[0].calls == [True])
+        push(a, False)                         # شغّله بيده: يبقى
+        pump(a, 0.2)
+        assert made[0].calls == [True]
+    finally:
+        a.exit()

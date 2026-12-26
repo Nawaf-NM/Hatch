@@ -358,6 +358,10 @@ legend{padding:0 6px; color:var(--label); font-weight:600; font-size:13px}
 .tile-tools{position:absolute; bottom:8px; inset-inline-end:10px; display:flex; gap:6px}
 .tile-tools button{width:28px; height:28px; border-radius:8px; background:rgba(0,0,0,.6); color:#dfe7f5; display:grid; place-items:center}
 .tile-tools button:hover{background:rgba(0,0,0,.85)}
+.light-btn.on{background:#f5c542 !important; color:#2a1d00 !important; box-shadow:0 0 12px rgba(245,197,66,.6)}
+.light-btn.busy{opacity:.55; cursor:progress}
+.light-btn.err{color:#ff8a80 !important}
+.light-btn[hidden], .cam-light-pw[hidden]{display:none !important}
 .tile-tools svg{width:15px; height:15px}
 .tile.live [data-tiletool=refresh]{display:none}
 .tile.full{position:fixed; inset:0; z-index:40; border-radius:0; border:0}

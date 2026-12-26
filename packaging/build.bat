@@ -67,6 +67,7 @@ taskkill /IM hatch.exe /F >nul 2>nul && echo Closed the running hatch.exe so the
     --collect-all av ^
     --hidden-import keyring.backends.Windows ^
     --collect-submodules meross_iot ^
+    --collect-submodules pytapo ^
     src\main.py
 if errorlevel 1 goto :fail
 if not exist dist\hatch\hatch.exe goto :fail

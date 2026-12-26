@@ -36,7 +36,7 @@ jobs:
           --add-data "src/hatch.ico;." --add-data "src/webui;webui"
           --hidden-import pystray._win32 --hidden-import webview.platforms.edgechromium
           --hidden-import clr --collect-all webview --collect-all av
-          --hidden-import keyring.backends.Windows --collect-submodules meross_iot
+          --hidden-import keyring.backends.Windows --collect-submodules meross_iot --collect-submodules pytapo
           src/main.py
 
       - name: Build installer

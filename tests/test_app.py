@@ -824,7 +824,7 @@ def test_camera_default_ip_still_then_live_on_click(monkeypatch):
     a, sources = make_cam_app(monkeypatch, lambda c: seen.append(c) or "rtsp://resolved")
     try:
         assert a.settings["cameras"] == [{"id": "1", "name": "كاميرا 1", "host": "192.168.1.50",
-                                          "port": 2020, "quality": "sub", "enabled": True}]
+                                          "port": 2020, "quality": "sub", "enabled": True, "light": False}]
         assert pump_until(a, lambda: cam(a)["state"] == "still")
         assert seen[0]["host"] == "192.168.1.50" and seen[0]["port"] == 2020
         assert cam(a)["still"] and cam(a)["live_url"] is None and not cam(a)["live"]
@@ -952,7 +952,7 @@ def test_camera_migrates_from_single_camera(monkeypatch, garage_home):
     a, _ = make_cam_app(monkeypatch, lambda c: "rtsp://resolved", {(SERVICE, "camera"): old})
     try:
         assert a.settings["cameras"] == [{"id": "1", "name": "كاميرا 1", "host": "192.168.1.10",
-                                          "port": 2020, "quality": "main", "enabled": True}]
+                                          "port": 2020, "quality": "main", "enabled": True, "light": False}]
         assert a.keyring.get_password(SERVICE, "camera:1") == old
         assert a.keyring.get_password(SERVICE, "camera") is None
         assert pump_until(a, lambda: cam(a)["state"] == "still")

@@ -4,5 +4,6 @@ pystray
 pillow
 pywebview>=5
 av>=12
+pytapo==3.4.46
 pyinstaller
 pytest

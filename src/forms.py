@@ -15,7 +15,7 @@ CALIBRATION_STEPS = ["تأكد أن الباب مقفل كاملاً.",
 
 TOGGLES = ["hotkeys_enabled", "notifications", "autostart", "start_minimized", "auto_layout", "camera_live_limit",
            "camera_stats", "verify_move", "door_sound", "door_snapshots",
-           "clip_on_outside_open", "away_mode"]
+           "clip_on_outside_open", "away_mode", "door_light"]
 THEMES = ["night", "remote"]
 QUALITIES = [("sub", "خفيفة (أسرع وأقل استهلاك)"), ("main", "عالية (أوضح وأثقل)")]
 SCALES = [("auto", "تلقائي حسب حجم النافذة"), ("0.85", "صغير 85%"), ("1", "عادي 100%"),
@@ -60,6 +60,8 @@ def settings_form(settings):
         "quarter_seconds": f"{s['quarter_seconds']:g}" if s["quarter_seconds"] else "",
         "half_seconds": f"{s['half_seconds']:g}" if s["half_seconds"] else "",
         "alert_minutes": str(s["alert_minutes"]),
+        "night_lat": str(s["night_lat"] or ""),
+        "night_lon": str(s["night_lon"] or ""),
         "ui_scale": "auto" if s["ui_scale"] == "auto" else f"{s['ui_scale']:g}",
         "theme": s["theme"] if s["theme"] in THEMES else "night",
         "language": s["language"] if s["language"] in i18n.available() else "ar",
@@ -121,7 +123,21 @@ def validate_settings(form):
         raise ValueError("مدة التنبيه لازم تكون رقم صحيح بالدقائق")
     if not 0 <= alert <= 240:
         raise ValueError("مدة التنبيه من 0 إلى 240 دقيقة")
-    out = {"hotkeys": keys, "min_interval": interval, "full_open_seconds": full or None,
+    coords = {}
+    for key, name, lim in (("night_lat", "خط العرض", 90), ("night_lon", "خط الطول", 180)):
+        text = str(form.get(key) or "").strip()
+        if text:
+            try:
+                value = float(text)
+            except ValueError:
+                raise ValueError(f"{name} لازم يكون رقم، مثل 24.71")
+            if not -lim <= value <= lim:
+                raise ValueError(f"{name} من -{lim} إلى {lim}")
+            text = f"{value:g}"
+        coords[key] = text
+    if bool(coords["night_lat"]) != bool(coords["night_lon"]):
+        raise ValueError("اكتب خط العرض وخط الطول مع بعض، أو خلهم فاضيين")
+    out = {"hotkeys": keys, "min_interval": interval, "full_open_seconds": full or None, **coords,
            "alert_minutes": alert, **parts,
            "ui_scale": scale_value(form.get("ui_scale", "auto")),
            "theme": theme_value(form.get("theme", "night")),
@@ -131,14 +147,15 @@ def validate_settings(form):
     return out
 
 
-def cameras_form(entries, login):
+def cameras_form(entries, login, light_login=lambda cid: ""):
     """قائمة الكاميرات للنموذج. كلمة المرور نفسها ما ترجع للصفحة أبداً."""
     out = []
     for e in entries:
         user, password = login(e["id"])
         out.append({"id": e["id"], "name": e["name"], "host": e["host"], "port": str(e["port"]),
                     "quality": e["quality"], "enabled": e["enabled"],
-                    "user": user, "has_password": bool(password)})
+                    "user": user, "has_password": bool(password),
+                    "light": e.get("light", False), "has_light_password": bool(light_login(e["id"]))})
     return out
 
 
@@ -146,15 +163,16 @@ HOST_RE = re.compile(r"^[A-Za-z0-9.\-]{1,253}$|^\[?[0-9A-Fa-f:]+\]?$")
 URL_RE = re.compile(r"^(rtsps?|https?)://\S+$", re.I)
 
 
-def validate_cameras(items, current, login):
-    """يرجع (القائمة الجديدة، {id: (user, password)} للدخول اللي تغير، [ids انحذفت]).
+def validate_cameras(items, current, login, light_login=lambda cid: ""):
+    """يرجع (القائمة الجديدة، {id: (user, password)} للدخول اللي تغير، [ids انحذفت]،
+    {id: كلمة مرور النور} اللي تغيرت).
     id جديد للكاميرا الجديدة. كلمة المرور الفاضية = نفس المحفوظة."""
     if not isinstance(items, list):
         raise ValueError("قائمة الكاميرات غلط")
     if len(items) > MAX_CAMERAS:
         raise ValueError(f"أقصى عدد {MAX_CAMERAS} كاميرات")
     known = {e["id"] for e in current}
-    used, entries, logins, names = set(), [], {}, set()
+    used, entries, logins, names, lights = set(), [], {}, set(), {}
     next_id = max([int(i) for i in known if str(i).isdigit()] + [0]) + 1
     for n, item in enumerate(items, 1):
         if not isinstance(item, dict):
@@ -184,13 +202,22 @@ def validate_cameras(items, current, login):
         quality = item.get("quality") or "sub"
         if quality not in dict(QUALITIES):
             raise ValueError(f"{name}: جودة البث غير معروفة")
+        light = bool(item.get("light"))
+        light_pw = str(item.get("light_password") or "")[:200]
+        old_light = light_login(cid) if cid in known else ""
+        if light and not light_pw and not old_light:
+            raise ValueError(f"{name}: اكتب كلمة مرور حساب التطبيق عشان نتحكم بالنور")
+        if light and host and URL_RE.match(host):
+            raise ValueError(f"{name}: النور يحتاج IP الكاميرا، مو رابط")
+        if light_pw and light_pw != old_light:
+            lights[cid] = light_pw
         entries.append({"id": cid, "name": name, "host": host, "port": port,
-                        "quality": quality, "enabled": enabled})
+                        "quality": quality, "enabled": enabled, "light": light})
         change = login_change(item, login(cid) if cid in known else ("", ""))
         if change is not None:
             logins[cid] = change
     removed = sorted(known - used)
-    return entries, logins, removed
+    return entries, logins, removed, lights
 
 
 def login_change(item, current):

@@ -255,7 +255,7 @@ class Api:
     def camera(self, action, cid=None):
         """cid: كاميرا معيّنة (وضع الكاميرات)، وإلا الظاهرة."""
         cid = None if cid is None else str(cid)[:10]
-        if action in ("live", "still", "refresh", "login", "record"):
+        if action in ("live", "still", "refresh", "login", "record", "light"):
             self._app.post(self._app.camera_action, action, cid)
         elif action == "select" and cid is not None:
             self._app.post(self._app.camera_action, "select", cid)

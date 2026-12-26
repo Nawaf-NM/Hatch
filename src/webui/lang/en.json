@@ -487,6 +487,27 @@
   "الكاميرا ما ردت على {}. تأكد إنها شغالة ومتصلة بنفس الشبكة وإن الـ IP ما تغيّر": "The camera at {} didn't answer. Check that it's on, on the same network, and that its IP hasn't changed",
   "الكاميرا رفضت الاتصال على {}. تأكد إن خاصية RTSP مفعّلة في إعدادات الكاميرا": "The camera at {} refused the connection. Check that RTSP is turned on in the camera's settings",
   "ما فيه طريق للكاميرا {}. تأكد إن الجهاز والكاميرا على نفس الشبكة": "No route to the camera at {}. Check that this computer and the camera are on the same network",
-  "الكاميرا ما فيها هالبث على {}. جرّب البحث التلقائي عن الكاميرا من جديد": "The camera at {} doesn't have this stream. Try finding the camera again automatically"
+  "الكاميرا ما فيها هالبث على {}. جرّب البحث التلقائي عن الكاميرا من جديد": "The camera at {} doesn't have this stream. Try finding the camera again automatically",
+  "نور الكاميرا": "Camera light",
+  "نور الكاميرا: {}": "Camera light: {}",
+  "طفّ النور": "Turn the light off",
+  "شغّل النور": "Turn the light on",
+  "الكاميرا فيها كشاف: أتحكم فيه من البرنامج": "This camera has a spotlight: control it from the app",
+  "كلمة مرور حساب التطبيق": "Camera app account password",
+  "نور الكاميرا يشتغل لما ينفتح الباب بالليل، ويطفي لما ينقفل": "Camera light turns on when the door opens at night, and off when it closes",
+  "خط العرض": "Latitude",
+  "خط الطول": "Longitude",
+  "نور الكاميرا: للكاميرات اللي فيها كشاف. فعّل «الكاميرا فيها كشاف» في الكاميرا، واكتب كلمة مرور حسابك في تطبيق الكاميرا (مو حساب الكاميرا نفسها). تنحفظ في مدير كلمات المرور حق ويندوز بس. بعض الكاميرات تحتاج تفعّل «التوافق مع الأطراف الثالثة» في تطبيقها. بعدها يطلع زر 💡 على الكاميرا.": "Camera light: for cameras with a spotlight. Turn on \"This camera has a spotlight\" for the camera, and enter the password of your account in the camera's app (not the camera's own account). It's kept only in Windows Credential Manager. Some cameras need \"Third-Party Compatibility\" turned on in their app. A 💡 button then appears on the camera.",
+  "الليل يتحسب من وقت الغروب والشروق في موقعك. اكتب خط العرض والطول لمدينتك (من خرائط قوقل)، أو خلهم فاضيين والبرنامج يقدّر الموقع من المنطقة الزمنية. النور اللي تشغله بيدك ما يطفي مع قفل الباب.": "Night is worked out from sunset and sunrise where you are. Enter your city's latitude and longitude (from Google Maps), or leave them empty and the app estimates your location from the time zone. A light you turn on by hand doesn't turn off when the door closes.",
+  "اشتغل مع فتح الباب": "Turned on when the door opened",
+  "طفى بعد قفل الباب": "Turned off after the door closed",
+  "كلمة مرور حساب التطبيق غلط، أو الكاميرا تحتاج تفعيل «التوافق مع الأطراف الثالثة»": "Wrong camera app account password, or the camera needs \"Third-Party Compatibility\" turned on",
+  "الكاميرا ما ردت": "The camera didn't answer",
+  "الكاميرا ما تدعم التحكم بالنور": "The camera doesn't support light control",
+  "ما قدرت أتحكم بالنور": "Couldn't control the light",
+  "{}: اكتب كلمة مرور حساب التطبيق عشان نتحكم بالنور": "{}: enter the camera app account password to control the light",
+  "{}: النور يحتاج IP الكاميرا، مو رابط": "{}: the light needs the camera's IP, not a link",
+  "{} لازم يكون رقم، مثل 24.71": "{} must be a number, like 24.71",
+  "اكتب خط العرض وخط الطول مع بعض، أو خلهم فاضيين": "Enter latitude and longitude together, or leave both empty"
  }
 }

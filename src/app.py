@@ -20,6 +20,7 @@ import i18n
 import memtrim
 import sound
 import camhub
+import camlight
 from camhub import CameraHub
 import forms
 from alert import OpenAlert
@@ -110,7 +111,7 @@ def resource(name):
 class App:
     def __init__(self, backend=None, settings=None, keyring_module=None,
                  start_hidden=False, use_tray=True, use_hotkeys=True, server=None,
-                 clock=time.time, view=None, camera_factory=None):
+                 clock=time.time, view=None, camera_factory=None, light_factory=None):
         if keyring_module is None:
             import keyring as keyring_module
         self.keyring = keyring_module
@@ -156,6 +157,10 @@ class App:
                               after=self.after, log=self.log, clock=clock,
                               factory=camera_factory)
         self.cams.on_record = self._camera_recorded
+        self.lights = camlight.Lights(self.post, self.log, factory=light_factory)
+        self.lights.on_change = self.refresh
+        self.cams.light_info = self.lights.info
+        self.lights.configure(self.cams.light_cams())
 
         if view is None:
             from web import WebView
@@ -640,7 +645,7 @@ class App:
 
     def get_settings(self):
         form = forms.settings_form(self.settings)
-        form["cameras"] = forms.cameras_form(self.cams.entries(), self.cams.login)
+        form["cameras"] = forms.cameras_form(self.cams.entries(), self.cams.login, self.cams.light_login)
         return form
 
     def save_settings(self, form):
@@ -649,16 +654,19 @@ class App:
             changes = forms.validate_settings(form)
             cams = None
             if "cameras" in form:
-                cams = forms.validate_cameras(form["cameras"], self.cams.entries(), self.cams.login)
+                cams = forms.validate_cameras(form["cameras"], self.cams.entries(), self.cams.login,
+                                              self.cams.light_login)
         except ValueError as e:
             return {"ok": False, "error": str(e)}
         for k, v in changes.items():
             self.settings[k] = v
         if cams is not None:
-            entries, logins, removed = cams
+            entries, logins, removed, light_logins = cams
             self.settings["cameras"] = entries
             for cid, (user, password) in logins.items():
                 self.cams.store_login(cid, user, password)
+            for cid, password in light_logins.items():
+                self.cams.store_light_login(cid, password)
             for cid in removed:
                 self.cams.forget_login(cid)
         return {"ok": True, "warnings": self.apply_settings()}
@@ -671,6 +679,7 @@ class App:
 
     def apply_camera(self):
         """إعدادات جديدة (أو أول تشغيل): كل كاميرا تغيرت تتصل من جديد، وبثها يشتغل."""
+        self.lights.configure(self.cams.light_cams())
         self.cams.sync(self.visible)
         self.auto_live()
         self.refresh()
@@ -683,7 +692,11 @@ class App:
         self.refresh()
 
     def camera_action(self, action, cid=None):
-        """من الصفحة: live / still / refresh / login / select."""
+        """من الصفحة: live / still / refresh / login / select / light."""
+        if action == "light":
+            self.lights.toggle(cid if cid else self.cams.selected)
+            self.refresh()
+            return
         self.cams.action(action, self.visible, cid)
         if action == "select":
             self.auto_live()
@@ -1013,6 +1026,8 @@ class App:
         outside = not first and is_open and self.opened_outside()
         if outside and self.settings["clip_on_outside_open"]:
             self.cams.clip(CLIP_SECONDS)
+        if not first and (self.settings["door_light"] or not is_open):
+            self.lights.door(is_open, is_open and self.night())
         if outside and self.settings["away_mode"]:
             self.away_alarm(img)
         elif not first and is_open and self.settings["door_sound"]:
@@ -1022,6 +1037,9 @@ class App:
             if self.visible:
                 self.after(2, self.cams.door_moved)    # صورة جديدة للباب بعد ما تحرك
         self.check_alert()
+
+    def night(self):
+        return camlight.is_night(lat=self.settings["night_lat"], lon=self.settings["night_lon"])
 
     def opened_outside(self):
         """الباب انفتح وما فيه أمر فتح من البرنامج قريب (ريموت، زر الجدار، تطبيق Meross)."""

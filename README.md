@@ -34,6 +34,7 @@ an activity log with camera snapshots and statistics, and an away mode. The inte
 - Open-too-long alert, away mode and a startup summary.
 - Activity log with icons, filters, search, a camera snapshot for every operation, statistics and CSV export.
 - Works with most security cameras (ONVIF or RTSP), up to 8: live view, zoom, recording, and an automatic short clip.
+- Camera spotlight (on supported cameras with a built-in light): turns on when the door opens at night and off when it closes, plus a 💡 button on the camera.
 - Arabic and English.
 
 ## Installation
@@ -81,6 +82,7 @@ an activity log with camera snapshots and statistics, and an away mode. The inte
 - **Supported cameras:** any security camera that supports **ONVIF** or provides an **RTSP** link, which covers most IP cameras on the market. Hatch is not tied to a particular brand.
 - **Address:** type the camera IP (for example 192.168.1.50). Hatch finds the stream address through ONVIF; if the port is wrong, it tries the common ports and saves the one that works. A full `rtsp://` link also works.
 - **Username and password:** the camera's own account, from the camera's app or its settings page. Some cameras ask you to create a separate camera account, different from your app account.
+- **Camera light (💡):** for supported cameras with a built-in spotlight. Turn on "This camera has a spotlight" and enter the password of your account in the camera's app (kept only in the Windows Credential Manager). Some cameras need "Third-Party Compatibility" turned on in their app. When the door opens at night the light turns on, and it turns off when the door closes; a light you turn on by hand stays on. Night comes from sunset and sunrise at your location: enter your latitude and longitude, or leave them empty to estimate from the time zone. Light control uses the camera's local, unofficial interface, so a camera firmware update can stop it; the door keeps working either way.
 - **Recording:** saved to `Videos\Hatch`. With "10-second video when the door is opened from outside the program", a short clip is recorded automatically and can be played from the log.
 - Hatch finds the stream address through ONVIF. Connections stay on your home network, and frames are served locally on 127.0.0.1.
 
