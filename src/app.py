@@ -744,10 +744,14 @@ class App:
         if getattr(self, "_diag_running", False):
             return
         self._diag_running = True
+        if self.visible:                       # البث المباشر للكاميرا عشان تشوف النور
+            self.cams.action("select", self.visible, cam[0])
+            self.cams.action("live", self.visible, cam[0])
+            self.refresh()
         from settings import app_dir
         path = os.path.join(app_dir(), "light-check.txt")
         self.view.message("info", "فحص النور",
-                          "راقب الكاميرا: بيجرب 3 طرق، كل وحدة 8 ثواني. بعدها ينفتح ملف فيه النتيجة.")
+                          "راقب الكاميرا: بيجرب 4 طرق، كل وحدة 8 ثواني. بعدها ينفتح ملف فيه النتيجة.")
 
         def work():
             try:

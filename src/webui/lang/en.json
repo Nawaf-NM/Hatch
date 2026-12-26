@@ -519,6 +519,7 @@
   "فحص النور": "Light check",
   "فعّل «الكاميرا فيها كشاف» واكتب كلمة المرور واحفظ أول": "Turn on \"This camera has a spotlight\", enter the password and save first",
   "راقب الكاميرا: بيجرب 3 طرق، كل وحدة 8 ثواني. بعدها ينفتح ملف فيه النتيجة.": "Watch the camera: it tries 3 ways, 8 seconds each. A file with the result opens afterwards.",
-  "انكتبت النتيجة في light-check.txt": "Result written to light-check.txt"
+  "انكتبت النتيجة في light-check.txt": "Result written to light-check.txt",
+  "راقب الكاميرا: بيجرب 4 طرق، كل وحدة 8 ثواني. بعدها ينفتح ملف فيه النتيجة.": "Watch the camera: it tries 4 ways, 8 seconds each. A file with the result opens afterwards."
  }
 }

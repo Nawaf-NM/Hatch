@@ -719,7 +719,13 @@
     if (b) runBackup(b.dataset.backup, b);
     if (e.target.closest("[data-open-recordings]") && api) api.open_recordings();
     const lc = e.target.closest("[data-lightcheck]");
-    if (lc && api) { const it = lc.closest(".cam-item"); if (it && it.dataset.id) api.light_check(it.dataset.id); }
+    if (lc && api) {
+      const it = lc.closest(".cam-item");
+      if (!it || !it.dataset.id) return;
+      if (PAGE === "settings") call("close_settings");               // نافذة مستقلة: تنقفل
+      else { settingsOpen = false; endPreview(); modals(); }        // نقفل الإعدادات عشان تشوف البث
+      api.light_check(it.dataset.id);
+    }
   });
 
 

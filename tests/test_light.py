@@ -409,3 +409,42 @@ def test_light_check_writes_readings_and_tries_each_way(tmp_path):
     assert "test 1 force white lamp: sent" in text and "test 3 floodlight: ERROR" in text
     assert calls == [("white", True), ("white", False), ("time", 60), ("white", True), ("white", False),
                      ("time", "300")]
+
+
+class ReverseCam:
+    """مثل C325WB: «اعكس» وحالة، بدون «بالقوة»."""
+    def __init__(self):
+        self.lit, self.reversed = False, 0
+
+    def getWhitelampStatus(self):
+        return {"status": 1 if self.lit else 0, "rest_time": 0}
+
+    def reverseWhitelampStatus(self):
+        self.lit = not self.lit
+        self.reversed += 1
+
+    def setForceWhitelampState(self, on):
+        raise Exception("Switch force_wtl_state is not supported by this camera")
+
+
+def test_reverse_way_sets_the_light_without_double_toggling():
+    cam = ReverseCam()
+    s = spot(cam)
+    s.set(True)
+    s.set(True)                                 # مرتين: ما ينعكس مرتين
+    assert cam.lit is True and cam.reversed == 1 and s.way == "reverse"
+    assert s.get() is True
+    s.set(False)
+    assert cam.lit is False and cam.reversed == 2
+
+
+def test_button_follows_the_real_state_after_the_camera_turned_it_off():
+    cam = ReverseCam()
+    ls = camlight.Lights(post=lambda fn, *a: fn(*a), log=Log(), factory=lambda h, p: spot(cam),
+                         spawn=lambda fn: fn())
+    ls.configure([("1", "h", "pw")])
+    ls.toggle("1")
+    assert cam.lit is True and ls.info("1")["on"] is True
+    cam.lit = False                             # الكاميرا طفته بنفسها بعد مدتها
+    ls.toggle("1")                              # الضغطة تشغّله (مو تطفيه)
+    assert cam.lit is True and ls.info("1")["on"] is True

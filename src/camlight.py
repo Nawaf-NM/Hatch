@@ -27,9 +27,12 @@ class LightError(Exception):
 
 class SpotLight:
     """التحكم بالكشاف عن طريق مكتبة pytapo (تنحمّل أول ما نحتاجها).
-    الكاميرات تختلف: بعضها «كشاف أبيض» وبعضها «كشاف إضاءة»، فنجرب الطريقتين ونتذكر اللي اشتغلت."""
+    الكاميرات تختلف، فنجرب الطرق بالترتيب ونتذكر اللي اشتغلت:
+    - reverse: نقرأ حالة الكشاف، ونعكسها بس لو تختلف عن المطلوب (مثل C325WB).
+    - whitelamp: «شغّل الكشاف بالقوة».
+    - floodlight: كاميرات الكشاف الكبير."""
 
-    WAYS = ("whitelamp", "floodlight")
+    WAYS = ("reverse", "whitelamp", "floodlight")
 
     def __init__(self, host, password):
         self.host, self.password, self._cam, self.way = host, password, None, None
@@ -41,36 +44,69 @@ class SpotLight:
                              printWarnInformation=False)
         return self._cam
 
+    def _status(self):
+        """حالة الكشاف الفعلية من الكاميرا (True شغال)."""
+        data = self._camera().getWhitelampStatus()
+        value = _find(data, "status")
+        if value is None:
+            raise KeyError("status")
+        return str(value) not in ("0", "off", "False")
+
     def _do(self, way, on):
         cam = self._camera()
-        if way == "whitelamp":
+        if way == "reverse":
+            if self._status() != bool(on):      # «اعكس» بس لو لازم: الطلب مرتين ما يعكسه مرتين
+                cam.reverseWhitelampStatus()
+        elif way == "whitelamp":
             cam.setForceWhitelampState(bool(on))
         else:
             cam.manualFloodlightOp(bool(on))
 
-    def set(self, on):
+    def _run(self, fn):
         ways = (self.way,) if self.way else self.WAYS
         first = None
         for way in ways:
             try:
-                self._do(way, on)
+                result = fn(way)
                 self.way = way
-                return
+                return result
             except Exception as e:
-                first = first or e
                 if not _unsupported(e):          # كلمة مرور أو اتصال: الطريقة الثانية ما بتفرق
+                    first = e
                     break
+                first = first or e
         self._cam = None                         # المرة الجاية نتصل من جديد
         if self.way and _unsupported(first):
             self.way = None
         raise LightError(_reason(first, self.password), _kind(first), _wait(first))
+
+    def set(self, on):
+        self._run(lambda way: self._do(way, on))
+
+    def get(self):
+        """الحالة الفعلية لو الكاميرا تعطيها، وإلا None."""
+        def read(way):
+            return self._status() if way == "reverse" else None
+        return self._run(read)
+
+
+def _find(data, key):
+    if isinstance(data, dict):
+        if key in data:
+            return data[key]
+        for v in data.values():
+            found = _find(v, key)
+            if found is not None:
+                return found
+    return None
 
 
 def _unsupported(e):
     text = str(e)
     low = text.lower()
     return any(k in text for k in ("-40106", "-40210", "-40209", "-40105")) or \
-        "not supported" in low or "keyerror" in low or isinstance(e, (KeyError, AttributeError))
+        "not supported" in low or "unsupported" in low or "does not exist" in low or \
+        "keyerror" in low or isinstance(e, (KeyError, AttributeError))
 
 
 def _wait(e):
@@ -224,14 +260,18 @@ class Lights:
 
         def work():
             kind, wait = "", 0
+            want = on
             try:
-                client.set(on)
+                if want is None:                 # زر 💡: عكس الحالة الفعلية
+                    now_on = client.get() if hasattr(client, "get") else None
+                    want = not (now_on if now_on is not None else bool(st["on"]))
+                client.set(want)
                 err = ""
             except LightError as e:
                 err, kind, wait = str(e), e.kind, e.wait
             except Exception:
                 err = "ما قدرت أتحكم بالنور"
-            self.post(self._done, cid, client, on, why, err, kind, wait)
+            self.post(self._done, cid, client, want, why, err, kind, wait)
         self.spawn(work)
 
     def _done(self, cid, client, on, why, err, kind="", wait=0):
@@ -267,9 +307,8 @@ class Lights:
                            f"{max(1, -(-int(left) // 60))} دقيقة")
             self.on_change()
             return False
-        on = not st["on"]
         st["auto"] = False
-        self._send(cid, on, "manual")
+        self._send(cid, None, "manual")
         self.on_change()
         return True
 
@@ -344,7 +383,12 @@ def diagnose(host, password, path, sleep=time.sleep, camera=None):
         old_force_time = cfg.get("wtl_force_time") if isinstance(cfg, dict) else None
     except Exception:
         pass
+    def reverse(on):
+        status = _find(camera.getWhitelampStatus(), "status")
+        if (str(status) not in ("0", "off", "None")) != on:
+            camera.reverseWhitelampStatus()
     tests = [
+        ("0 reverse white lamp", reverse, None),
         ("1 force white lamp", lambda on: camera.setForceWhitelampState(on), None),
         ("2 force white lamp + 60 s time", lambda on: camera.setForceWhitelampState(on),
          lambda: camera.setWhitelampConfig(forceTime=60)),
