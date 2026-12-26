@@ -17,10 +17,13 @@ class LightError(Exception):
 
 
 class SpotLight:
-    """التحكم بالكشاف عن طريق مكتبة pytapo (تنحمّل أول ما نحتاجها)."""
+    """التحكم بالكشاف عن طريق مكتبة pytapo (تنحمّل أول ما نحتاجها).
+    الكاميرات تختلف: بعضها «كشاف أبيض» وبعضها «كشاف إضاءة»، فنجرب الطريقتين ونتذكر اللي اشتغلت."""
+
+    WAYS = ("whitelamp", "floodlight")
 
     def __init__(self, host, password):
-        self.host, self.password, self._cam = host, password, None
+        self.host, self.password, self._cam, self.way = host, password, None, None
 
     def _camera(self):
         if self._cam is None:
@@ -29,31 +32,59 @@ class SpotLight:
                              printWarnInformation=False)
         return self._cam
 
+    def _do(self, way, on):
+        cam = self._camera()
+        if way == "whitelamp":
+            cam.setForceWhitelampState(bool(on))
+        else:
+            cam.manualFloodlightOp(bool(on))
+
     def set(self, on):
-        try:
-            self._camera().setForceWhitelampState(bool(on))
-        except Exception as e:
-            self._cam = None                 # المرة الجاية نتصل من جديد
-            raise LightError(_reason(e))
+        ways = (self.way,) if self.way else self.WAYS
+        first = None
+        for way in ways:
+            try:
+                self._do(way, on)
+                self.way = way
+                return
+            except Exception as e:
+                first = first or e
+                if not _unsupported(e):          # كلمة مرور أو اتصال: الطريقة الثانية ما بتفرق
+                    break
+        self._cam = None                         # المرة الجاية نتصل من جديد
+        if self.way and _unsupported(first):
+            self.way = None
+        raise LightError(_reason(first, self.password))
 
-    def get(self):
-        try:
-            return bool(self._camera().getForceWhitelampState())
-        except Exception as e:
-            self._cam = None
-            raise LightError(_reason(e))
+
+def _unsupported(e):
+    text = str(e)
+    low = text.lower()
+    return any(k in text for k in ("-40106", "-40210", "-40209", "-40105")) or \
+        "not supported" in low or "keyerror" in low or isinstance(e, (KeyError, AttributeError))
 
 
-def _reason(e):
+def _detail(e, password=""):
+    """نص الخطأ الأصلي مختصر (للسجل، عشان نعرف السبب)، بدون كلمة المرور."""
+    text = " ".join(str(e).split())
+    if password:
+        text = text.replace(password, "***")
+    return f"{type(e).__name__}: {text}"[:160]
+
+
+def _reason(e, password=""):
     text = str(e)
     low = text.lower()
     if "invalid authentication" in low or "-40401" in text or "password" in low or "auth" in low:
         return "كلمة مرور حساب التطبيق غلط، أو الكاميرا تحتاج تفعيل «التوافق مع الأطراف الثالثة»"
-    if "timed out" in low or "timeout" in low or "unreachable" in low or "refused" in low:
+    if "timed out" in low or "timeout" in low or "unreachable" in low or "refused" in low \
+            or "max retries" in low:
         return "الكاميرا ما ردت"
-    if "-40106" in text or "-40210" in text or "not supported" in low or "keyerror" in low:
-        return "الكاميرا ما تدعم التحكم بالنور"
-    return "ما قدرت أتحكم بالنور"
+    if "suspension" in low or "-40404" in text:
+        return "الكاميرا وقفت الدخول مؤقتاً بعد محاولات كثيرة، جرّب بعد شوي"
+    if _unsupported(e):
+        return f"الكاميرا ما تدعم التحكم بالنور ({_detail(e, password)})"
+    return f"ما قدرت أتحكم بالنور ({_detail(e, password)})"
 
 
 # ---------------- الليل: من وقت الغروب والشروق ----------------

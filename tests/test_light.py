@@ -233,3 +233,64 @@ def test_app_light_button_and_setting_off(monkeypatch):
         assert made[0].calls == [True]
     finally:
         a.exit()
+
+
+# ---------------- الاتصال بالكاميرا ----------------
+class FakeTapoCam:
+    def __init__(self, white_error=None, flood_error=None):
+        self.white_error, self.flood_error, self.calls = white_error, flood_error, []
+
+    def setForceWhitelampState(self, on):
+        if self.white_error:
+            raise self.white_error
+        self.calls.append(("white", on))
+
+    def manualFloodlightOp(self, on):
+        if self.flood_error:
+            raise self.flood_error
+        self.calls.append(("flood", on))
+
+
+def spot(cam):
+    s = camlight.SpotLight("192.168.2.152", "cloud-secret")
+    s._camera = lambda: cam
+    return s
+
+
+def test_spotlight_falls_back_to_floodlight_and_remembers_it():
+    cam = FakeTapoCam(white_error=Exception("Error: -40106, Response: {'error_code': -40106}"))
+    s = spot(cam)
+    s.set(True)
+    s.set(False)
+    assert cam.calls == [("flood", True), ("flood", False)] and s.way == "floodlight"
+
+
+def test_spotlight_errors_are_explained_without_the_password():
+    s = spot(FakeTapoCam(white_error=Exception("Invalid authentication data")))
+    try:
+        s.set(True)
+    except camlight.LightError as e:
+        assert "كلمة مرور" in str(e)
+    s = spot(FakeTapoCam(white_error=ValueError("strange cloud-secret thing")))
+    try:
+        s.set(True)
+        assert False
+    except camlight.LightError as e:
+        assert "ValueError" in str(e) and "cloud-secret" not in str(e)
+
+
+def test_live_video_menu_has_the_light_item():
+    import nativevideo
+    toggled = []
+    nv = nativevideo.NativeVideo.__new__(nativevideo.NativeVideo)
+    nv.on_record_cb = None
+    nv.on_full_cb = None
+    nv.on_reset = lambda cid: None
+    nv.on_light_cb = toggled.append
+    nv.light_state = lambda cid: {"on": False, "busy": False, "error": ""}
+    items = nv.menu_items("1")
+    assert items[0][0].endswith("شغّل النور")
+    items[0][1]()
+    assert toggled == ["1"]
+    nv.light_state = lambda cid: None
+    assert not any("النور" in t for t, _ in nv.menu_items("1"))

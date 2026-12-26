@@ -575,7 +575,9 @@ class WebView:
                 lambda: bool(app.settings["camera_stats"]),
                 lambda: app.settings["theme"],
                 on_record=lambda cid: app.post(app.camera_action, "record", cid),
-                rec_since=app.cams.recording_since)
+                rec_since=app.cams.recording_since,
+                on_light=lambda cid: app.post(app.camera_action, "light", cid),
+                light_state=lambda cid: app.lights.info(str(cid)))
         except Exception:
             self.nv = None
 

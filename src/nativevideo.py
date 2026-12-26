@@ -78,8 +78,11 @@ class NativeVideo:
     """
 
     def __init__(self, backend, services, on_click, on_full=None, show_stats=lambda: False,
-                 theme=lambda: "night", on_record=None, rec_since=lambda cid: None, clock=time.time):
+                 theme=lambda: "night", on_record=None, rec_since=lambda cid: None, clock=time.time,
+                 on_light=None, light_state=lambda cid: None):
         self.backend = backend
+        self.on_light_cb = on_light            # زر النور مخفي تحت البث: من القائمة والشارة
+        self.light_state = light_state
         self.on_record_cb = on_record
         self.rec_since = rec_since
         self.clock = clock
@@ -228,6 +231,9 @@ class NativeVideo:
                 t = f"{h}:{m:02d}:{sec % 60:02d}" if h else f"{m:02d}:{sec % 60:02d}"
                 return tr(f"● تسجيل {t}"), REC_COLOR
             text, color = BADGES.get(self.theme(), DEFAULT_BADGE)
+            light = self.light_state(cid) if cid is not None else None
+            if light and light.get("on"):
+                return tr(text) + "  ·  💡 " + tr("النور شغال"), color
             return tr(text), color
         except Exception:
             return DEFAULT_BADGE
@@ -243,6 +249,14 @@ class NativeVideo:
                 pass
             items.append(("⏹  إيقاف التسجيل وحفظ الفيديو" if rec else "⏺  بدء التسجيل",
                           lambda: self.on_record_cb(cid)))
+        light = None
+        try:
+            light = self.light_state(cid)
+        except Exception:
+            pass
+        if self.on_light_cb and light:
+            items.append(("💡  طفّ النور" if light.get("on") else "💡  شغّل النور",
+                          lambda: self.on_light_cb(cid)))
         if self.on_full_cb:
             items.append(("تكبير / تصغير", lambda: self.on_full_cb(cid)))
         items.append(("رجوع للحجم الأصلي", lambda: self.on_reset(cid)))
