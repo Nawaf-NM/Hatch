@@ -365,3 +365,47 @@ def test_lockout_message_and_kind_from_the_camera():
     assert camlight._kind(e) == "locked" and camlight._wait(e) == 1700
     assert "29 دقيقة" in camlight._reason(e)
     assert camlight._kind(Exception("Invalid authentication data")) == "auth"
+
+
+def test_light_check_writes_readings_and_tries_each_way(tmp_path):
+    calls = []
+
+    class Cam:
+        def getBasicInfo(self):
+            return {"device_info": {"basic_info": {"device_model": "C325WB", "sw_version": "1.2",
+                                                   "mac": "AA-BB"}}}
+
+        def getNightVisionModeConfig(self):
+            return {"image": {"switch": {"night_vision_mode": "md_night_vision"}}}
+
+        def getNightVisionCapability(self):
+            raise Exception("-40106")
+
+        def getWhitelampConfig(self):
+            return {"wtl_force_time": "300", "wtl_intensity_level": "5"}
+
+        getWhitelampStatus = getFloodlightCapability = getFloodlightStatus = getAlarmConfig = \
+            lambda self: {"ok": 1}
+
+        def executeFunction(self, *a):
+            return {"cap": 1}
+
+        def getForceWhitelampState(self):
+            return False
+
+        def setForceWhitelampState(self, on):
+            calls.append(("white", on))
+
+        def setWhitelampConfig(self, forceTime=False):
+            calls.append(("time", forceTime))
+
+        def manualFloodlightOp(self, on):
+            raise Exception("-40106 not supported")
+
+    path = tmp_path / "light-check.txt"
+    assert camlight.diagnose("h", "cloud-secret", str(path), sleep=lambda s: None, camera=Cam())
+    text = path.read_text(encoding="utf-8")
+    assert "C325WB" in text and "AA-BB" not in text and "cloud-secret" not in text
+    assert "test 1 force white lamp: sent" in text and "test 3 floodlight: ERROR" in text
+    assert calls == [("white", True), ("white", False), ("time", 60), ("white", True), ("white", False),
+                     ("time", "300")]

@@ -286,3 +286,95 @@ class Lights:
                 st["auto"] = False
                 self._send(cid, False, "door")
         self.on_change()
+
+
+# ---------------- تشخيص النور (لكاميرا ما يشتغل فيها النور) ----------------
+PRIVATE_KEYS = ("mac", "dev_id", "hw_id", "oem_id", "ip", "ssid", "sn", "serial", "token", "password",
+                "longitude", "latitude", "cloud", "uid", "user")
+
+
+def _clean(value):
+    """القراءات بدون المعلومات الخاصة (رقم الجهاز، الشبكة...)."""
+    if isinstance(value, dict):
+        return {k: ("***" if any(p in str(k).lower() for p in PRIVATE_KEYS) else _clean(v))
+                for k, v in value.items()}
+    if isinstance(value, list):
+        return [_clean(v) for v in value]
+    return value
+
+
+def diagnose(host, password, path, sleep=time.sleep, camera=None):
+    """يقرأ إعدادات النور من الكاميرا ويجرب كل طريقة 8 ثواني (يسجل الوقت)، ويكتب ملف نصي.
+    ما يغير إعدادات الكاميرا إلا مدة الكشاف، ويرجعها مثل ما كانت."""
+    lines = [f"Hatch light check · {datetime.datetime.now():%Y-%m-%d %H:%M:%S}", ""]
+    try:
+        if camera is None:
+            from pytapo import Tapo
+            camera = Tapo(host, LIGHT_USER, password, password, printWarnInformation=False)
+    except Exception as e:
+        lines.append(f"login: ERROR {_detail(e, password)}")
+        _write(path, lines)
+        return False
+    reads = [
+        ("model", lambda: {k: v for k, v in (camera.getBasicInfo().get("device_info", {})
+                                              .get("basic_info", {}) or {}).items()
+                           if k in ("device_model", "sw_version", "hw_version", "device_type")}),
+        ("night_vision_mode", camera.getNightVisionModeConfig),
+        ("night_vision_capability", camera.getNightVisionCapability),
+        ("whitelamp_config", camera.getWhitelampConfig),
+        ("whitelamp_status", camera.getWhitelampStatus),
+        ("whitelamp_capability", lambda: camera.executeFunction(
+            "getWhitelampCapability", {"image_capability": {"name": "white_lamp"}})),
+        ("force_whitelamp", camera.getForceWhitelampState),
+        ("floodlight_capability", camera.getFloodlightCapability),
+        ("floodlight_status", camera.getFloodlightStatus),
+        ("alarm_config", camera.getAlarmConfig),
+    ]
+    import json
+    for name, fn in reads:
+        try:
+            text = json.dumps(_clean(fn()), ensure_ascii=False)
+        except Exception as e:
+            text = "ERROR " + _detail(e, password)
+        lines.append(f"{name}: {text[:1500]}")
+    lines += ["", "Tests (watch the camera; each light test lasts 8 seconds):"]
+    old_force_time = None
+    try:
+        cfg = camera.getWhitelampConfig()
+        old_force_time = cfg.get("wtl_force_time") if isinstance(cfg, dict) else None
+    except Exception:
+        pass
+    tests = [
+        ("1 force white lamp", lambda on: camera.setForceWhitelampState(on), None),
+        ("2 force white lamp + 60 s time", lambda on: camera.setForceWhitelampState(on),
+         lambda: camera.setWhitelampConfig(forceTime=60)),
+        ("3 floodlight", lambda on: camera.manualFloodlightOp(on), None),
+    ]
+    for name, fn, prepare in tests:
+        stamp = f"{datetime.datetime.now():%H:%M:%S}"
+        try:
+            if prepare:
+                prepare()
+            fn(True)
+            result = "sent"
+        except Exception as e:
+            result = "ERROR " + _detail(e, password)
+        sleep(8)
+        try:
+            fn(False)
+        except Exception:
+            pass
+        lines.append(f"{stamp}  test {name}: {result}")
+        sleep(3)
+    if old_force_time is not None:
+        try:
+            camera.setWhitelampConfig(forceTime=old_force_time)
+        except Exception:
+            pass
+    _write(path, lines)
+    return True
+
+
+def _write(path, lines):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")

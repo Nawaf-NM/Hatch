@@ -515,6 +515,10 @@
   "ما قدرت أتحكم بالنور ({})": "Couldn't control the light ({})",
   "الكاميرا وقفت الدخول مؤقتاً بعد محاولات كثيرة، جرّب بعد شوي": "The camera paused sign-ins after too many attempts. Try again in a bit",
   "نور الكاميرا: للكاميرات اللي فيها كشاف. فعّل «الكاميرا فيها كشاف» في الكاميرا، واكتب كلمة مرور حسابك في تطبيق الكاميرا، اللي تدخل فيها مع بريدك (مو حساب الكاميرا نفسها). البريد ما يحتاج: الكاميرا تتحكم فيها من الشبكة بحسابها الداخلي مع نفس كلمة المرور. تنحفظ في مدير كلمات المرور حق ويندوز بس. بعض الكاميرات تحتاج تفعّل «التوافق مع الأطراف الثالثة» في تطبيقها. بعدها يطلع زر 💡 على الكاميرا. وأثناء البث المباشر: كليك يمين على البث ← «شغّل النور».": "Camera light: for cameras with a spotlight. Turn on \"This camera has a spotlight\" for the camera, and enter the password of your account in the camera's app, the one you sign in with along with your email (not the camera's own account). The email isn't needed: the camera is controlled on your network with its built-in account and that same password. It's kept only in Windows Credential Manager. Some cameras need \"Third-Party Compatibility\" turned on in their app. A 💡 button then appears on the camera. During live video: right-click the video → \"Turn the light on\".",
-  "الكاميرا وقفت الدخول مؤقتاً بعد محاولات كثيرة، جرّب بعد {} دقيقة": "The camera paused sign-ins after too many attempts. Try again in {} min"
+  "الكاميرا وقفت الدخول مؤقتاً بعد محاولات كثيرة، جرّب بعد {} دقيقة": "The camera paused sign-ins after too many attempts. Try again in {} min",
+  "فحص النور": "Light check",
+  "فعّل «الكاميرا فيها كشاف» واكتب كلمة المرور واحفظ أول": "Turn on \"This camera has a spotlight\", enter the password and save first",
+  "راقب الكاميرا: بيجرب 3 طرق، كل وحدة 8 ثواني. بعدها ينفتح ملف فيه النتيجة.": "Watch the camera: it tries 3 ways, 8 seconds each. A file with the result opens afterwards.",
+  "انكتبت النتيجة في light-check.txt": "Result written to light-check.txt"
  }
 }

@@ -735,6 +735,36 @@ class App:
             self.view.message("error", "التسجيلات", f"ما قدرت أشغّل الفيديو: {e}")
             return False
 
+    def light_diagnose(self, cid):
+        """زر «فحص النور» في الإعدادات: يجرب طرق النور ويفتح ملف النتيجة."""
+        cam = next((c for c in self.cams.light_cams() if c[0] == str(cid)), None)
+        if not cam:
+            self.view.message("error", "فحص النور", "فعّل «الكاميرا فيها كشاف» واكتب كلمة المرور واحفظ أول")
+            return
+        if getattr(self, "_diag_running", False):
+            return
+        self._diag_running = True
+        from settings import app_dir
+        path = os.path.join(app_dir(), "light-check.txt")
+        self.view.message("info", "فحص النور",
+                          "راقب الكاميرا: بيجرب 3 طرق، كل وحدة 8 ثواني. بعدها ينفتح ملف فيه النتيجة.")
+
+        def work():
+            try:
+                camlight.diagnose(cam[1], cam[2], path)
+            finally:
+                self.post(self._diag_done, path)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _diag_done(self, path):
+        self._diag_running = False
+        self.log.write("فحص النور", "camera", "info", "انكتبت النتيجة في light-check.txt")
+        try:
+            if sys.platform == "win32":
+                os.startfile(path)
+        except OSError:
+            pass
+
     def open_recordings(self):
         folder = camhub.record_dir()
         try:

@@ -718,6 +718,8 @@
     const b = e.target.closest("[data-backup]");
     if (b) runBackup(b.dataset.backup, b);
     if (e.target.closest("[data-open-recordings]") && api) api.open_recordings();
+    const lc = e.target.closest("[data-lightcheck]");
+    if (lc && api) { const it = lc.closest(".cam-item"); if (it && it.dataset.id) api.light_check(it.dataset.id); }
   });
 
 
@@ -740,7 +742,7 @@
     pw.value = ""; pw.placeholder = c.has_password ? "محفوظة · اتركها فاضية" : "";
     const lp = $("[data-k=light_password]", el);
     lp.value = ""; lp.placeholder = c.has_light_password ? "محفوظة · اتركها فاضية" : "";
-    const lightOn = () => { $(".cam-light-pw", el).hidden = !$("[data-k=light]", el).checked; };
+    const lightOn = () => { $$(".cam-light-pw", el).forEach(x => { x.hidden = !$("[data-k=light]", el).checked; }); };
     $("[data-k=light]", el).addEventListener("change", lightOn);
     lightOn();
     return el;

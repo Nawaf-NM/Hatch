@@ -150,6 +150,9 @@ class Api:
     def open_recordings(self):
         self._app.post(self._app.open_recordings)
 
+    def light_check(self, cid):
+        self._app.post(self._app.light_diagnose, str(cid)[:10])
+
     def command(self, cmd, box=None):
         if cmd not in COMMANDS:
             return
